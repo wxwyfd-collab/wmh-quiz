@@ -24,7 +24,10 @@ const cache=new Map();          // qid -> strokes (메모리)
 const dirty=new Set();
 let saveT=null;
 function scheduleSave(){clearTimeout(saveT);saveT=setTimeout(flush,250)}
-function flush(){clearTimeout(saveT);dirty.forEach(k=>{idbSet(k,cache.get(k)||[]);markInked(k,(cache.get(k)||[]).length>0)});dirty.clear()}
+function flush(){clearTimeout(saveT);dirty.forEach(k=>{const v=cache.get(k)||[],t=Date.now();idbSet(k,v);markInked(k,v.length>0);setTs(k,t);window.SYNC&&SYNC.ink(k,v,t)});dirty.clear()}
+function tsMap(){try{return JSON.parse(localStorage.getItem('wmh-inkts')||'{}')}catch(e){return {}}}
+function setTs(k,t){const m=tsMap();m[k]=t;try{localStorage.setItem('wmh-inkts',JSON.stringify(m))}catch(e){}}
+const idbAll=()=>db().then(d=>new Promise(res=>{const out=[],q=d.transaction('ink').objectStore('ink').openCursor();q.onsuccess=()=>{const c=q.result;if(c){out.push([c.key,c.value]);c.continue()}else res(out)};q.onerror=()=>res(out)})).catch(()=>[]);
 function markInked(k,has){try{const m=JSON.parse(localStorage.getItem('wmh-inked')||'{}');if(has)m[k]=1;else delete m[k];localStorage.setItem('wmh-inked',JSON.stringify(m))}catch(e){}}
 addEventListener('pagehide',flush);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
@@ -178,7 +181,7 @@ barEl.addEventListener('click',e=>{
   if(d.inkA==='finger'){st.finger=!st.finger;toast2(st.finger?'손가락으로도 써져요 (스크롤은 두 손가락)':'손가락은 스크롤, 펜슬로만 써져요')}
   savePrefs();bar();
 });
-function toast2(m){const t=document.createElement('div');t.className='inktoast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2000)}
+function toast2(m){document.querySelectorAll('.inktoast').forEach(x=>x.remove());const t=document.createElement('div');t.className='inktoast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2000)}
 function savePrefs(){try{localStorage.setItem('wmh-inkpref',JSON.stringify({on:st.on,tool:st.tool,color:st.color,finger:st.finger}))}catch(e){}}
 try{Object.assign(st,JSON.parse(localStorage.getItem('wmh-inkpref')||'{}'))}catch(e){}
 
@@ -199,6 +202,15 @@ window.INK={
   toggle(){st.on=!st.on;savePrefs();document.body.classList.toggle('inking',st.on);bar();return st.on},
   get on(){return st.on},
   has(qid){try{return !!JSON.parse(localStorage.getItem('wmh-inked')||'{}')[qid]}catch(e){return false}},
-  redraw(){if(st.qid)rebuild()}
+  redraw(){if(st.qid)rebuild()},
+  getTs(k){return tsMap()[k]||0},
+  setTs,
+  all(){flush();return idbAll()},
+  async importRemote(k,strokes,t){
+    if((tsMap()[k]||0)>=t||dirty.has(k))return;
+    if(k===st.qid&&pid!==null)return;            // 지금 쓰는 중이면 건드리지 않음
+    cache.set(k,strokes);await idbSet(k,strokes);markInked(k,strokes.length>0);setTs(k,t);
+    if(k===st.qid){st.strokes=strokes;st.undo=[];rebuild();bar()}
+  }
 };
 })();
