@@ -45,10 +45,13 @@ function size(){
   rebuild();
 }
 /* 좌표: x는 본문(.wrap) 왼쪽 기준, y는 본문 맨 위 기준 → 화면 회전·스크롤에도 위치 유지 */
-function origin(){
-  const m=document.querySelector('main.wrap');
-  if(!m)return {x:0,y:0};
-  const r=m.getBoundingClientRect();return {x:r.left,y:r.top};
+const ROOT=window.INK_ROOT||'main.wrap';
+/* 기준점: [data-ink] 칸이 있으면 그 칸 기준 (답안 펼치기/접기에도 필기가 따라감), 없으면 본문 기준 */
+function origin(a){
+  const m=a?document.querySelector('[data-ink="'+a+'"]'):document.querySelector(ROOT);
+  if(!m)return null;
+  const r=m.getBoundingClientRect();if(a&&!r.width&&!r.height)return null;
+  return {x:r.left,y:r.top};
 }
 function drawStroke(c,s,o){
   const p=s.p,n=p.length/3;if(!n)return;
@@ -74,12 +77,12 @@ function drawStroke(c,s,o){
 }
 function rebuild(){
   bctx.setTransform(DPR,0,0,DPR,0,0);bctx.clearRect(0,0,W,H);
-  if(st.qid){const o=origin();for(const s of st.strokes)drawStroke(bctx,s,o)}
+  if(st.qid){const oc={};for(const s of st.strokes){const k=s.a||'';if(!(k in oc))oc[k]=origin(s.a);if(oc[k])drawStroke(bctx,s,oc[k])}}
   paint();
 }
 function paint(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(base,0,0);
-  if(st.cur&&st.cur.c!=='erase'){ctx.setTransform(DPR,0,0,DPR,0,0);drawStroke(ctx,st.cur,origin())}
+  if(st.cur&&st.cur.c!=='erase'){const o=origin(st.cur.a);if(o){ctx.setTransform(DPR,0,0,DPR,0,0);drawStroke(ctx,st.cur,o)}}
 }
 let raf=0;const frame=fn=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;fn()})};
 let rebuildRaf=0;
@@ -89,9 +92,9 @@ addEventListener('resize',()=>{if(st.qid)size()});
 new ResizeObserver(()=>{if(st.qid)queueRebuild()}).observe(document.documentElement);
 
 /* ---------- input ---------- */
-const BLOCK='.sbar,.foot,#layer,.inkbar,header,nav';
+const BLOCK='.sbar,.foot,#layer,.inkbar,header,nav,[data-noink]';
 const FIELD='textarea,input,select,[contenteditable]';
-const inArea=t=>st.on&&st.qid&&t&&t.closest&&t.closest('main.wrap')&&!t.closest(BLOCK)&&!t.closest(FIELD);
+const inArea=t=>st.on&&st.qid&&t&&t.closest&&t.closest(ROOT)&&!t.closest(BLOCK)&&!t.closest(FIELD);
 const wants=e=>e.pointerType==='pen'||e.pointerType==='mouse'||(e.pointerType==='touch'&&st.finger);
 let pid=null,downT=0,downX=0,downY=0,moved=0,lastPenUp=0;
 
@@ -104,8 +107,7 @@ document.addEventListener('touchstart',touchBlock,{passive:false});
 document.addEventListener('touchmove',e=>{if(pid!==null){e.preventDefault();return}touchBlock(e)},{passive:false});
 
 function addPts(e){
-  const o=origin(),list=(e.getCoalescedEvents&&e.getCoalescedEvents())||[e];
-  const s=st.cur;
+  const s=st.cur,o=origin(s.a)||{x:0,y:0},list=(e.getCoalescedEvents&&e.getCoalescedEvents())||[e];
   for(const ev of (list.length?list:[e])){
     const x=+(ev.clientX-o.x).toFixed(1),y=+(ev.clientY-o.y).toFixed(1);
     const pr=ev.pointerType==='pen'?(ev.pressure||.5):.5;
@@ -113,12 +115,12 @@ function addPts(e){
     if(L&&Math.abs(s.p[L-3]-x)<.4&&Math.abs(s.p[L-2]-y)<.4)continue;
     s.p.push(x,y,+pr.toFixed(2));
     moved=Math.max(moved,Math.hypot(ev.clientX-downX,ev.clientY-downY));
-    if(s.c==='erase')eraseAt(x,y);
+    if(s.c==='erase')eraseAt(ev.clientX,ev.clientY);
   }
 }
-function eraseAt(x,y){
-  const R=14;let hit=false;
-  const keep=st.strokes.filter(s=>{const p=s.p;for(let i=0;i<p.length;i+=3){if(Math.abs(p[i]-x)<R+s.w/2&&Math.abs(p[i+1]-y)<R+s.w/2)return hit=true,false}return true});
+function eraseAt(cx,cy){
+  const R=14;let hit=false;const oc={};
+  const keep=st.strokes.filter(s=>{const k=s.a||'';if(!(k in oc))oc[k]=origin(s.a);const o=oc[k];if(!o)return true;const x=cx-o.x,y=cy-o.y,p=s.p;for(let i=0;i<p.length;i+=3){if(Math.abs(p[i]-x)<R+s.w/2&&Math.abs(p[i+1]-y)<R+s.w/2)return hit=true,false}return true});
   if(hit){if(!st.cur.snap){st.cur.snap=st.strokes}st.strokes=keep;cache.set(st.qid,keep);queueRebuild()}
 }
 document.addEventListener('pointerdown',e=>{
@@ -126,7 +128,8 @@ document.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse'&&e.button!==0)return;
   pid=e.pointerId;downT=e.timeStamp;downX=e.clientX;downY=e.clientY;moved=0;
   const tool=st.tool;
-  st.cur={c:tool==='erase'?'erase':tool==='hl'?'hl':st.color,w:tool==='hl'?18:2.6,p:[]};
+  const an=e.target.closest('[data-ink]');
+  st.cur={c:tool==='erase'?'erase':tool==='hl'?'hl':st.color,w:tool==='hl'?18:2.6,p:[]};if(an)st.cur.a=an.dataset.ink;
   try{e.target.releasePointerCapture&&e.target.releasePointerCapture(e.pointerId)}catch(_){}
   addPts(e);frame(paint);
   e.preventDefault();
