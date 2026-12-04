@@ -1,6 +1,7 @@
 /* 애플펜슬 필기: 문제마다 자동 저장(IndexedDB), 손가락은 스크롤, 펜은 필기 */
 (function(){
 'use strict';
+const NS=window.INK_NS||'wmh-ink',K=(n)=>NS==='wmh-ink'?'wmh-'+n:NS+'-'+n;
 const COLORS={ink:null,red:'#ff4d4f',blue:'#3b8bff',hl:'rgba(255,214,0,.38)'};
 const isLight=()=>document.documentElement.dataset.theme==='light';
 const colorOf=c=>c==='ink'?(isLight()?'#14181f':'#f2f4f7'):COLORS[c]||c;
@@ -9,7 +10,7 @@ const colorOf=c=>c==='ink'?(isLight()?'#14181f':'#f2f4f7'):COLORS[c]||c;
 let dbp=null;
 function db(){
   if(!dbp)dbp=new Promise((res,rej)=>{
-    const r=indexedDB.open('wmh-ink',1);
+    const r=indexedDB.open(NS,1);
     r.onupgradeneeded=()=>r.result.createObjectStore('ink');
     r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);
   });
@@ -25,10 +26,10 @@ const dirty=new Set();
 let saveT=null;
 function scheduleSave(){clearTimeout(saveT);saveT=setTimeout(flush,250)}
 function flush(){clearTimeout(saveT);dirty.forEach(k=>{const v=cache.get(k)||[],t=Date.now();idbSet(k,v);markInked(k,v.length>0);setTs(k,t);window.SYNC&&SYNC.ink(k,v,t)});dirty.clear()}
-function tsMap(){try{return JSON.parse(localStorage.getItem('wmh-inkts')||'{}')}catch(e){return {}}}
-function setTs(k,t){const m=tsMap();m[k]=t;try{localStorage.setItem('wmh-inkts',JSON.stringify(m))}catch(e){}}
+function tsMap(){try{return JSON.parse(localStorage.getItem(K('inkts'))||'{}')}catch(e){return {}}}
+function setTs(k,t){const m=tsMap();m[k]=t;try{localStorage.setItem(K('inkts'),JSON.stringify(m))}catch(e){}}
 const idbAll=()=>db().then(d=>new Promise(res=>{const out=[],q=d.transaction('ink').objectStore('ink').openCursor();q.onsuccess=()=>{const c=q.result;if(c){out.push([c.key,c.value]);c.continue()}else res(out)};q.onerror=()=>res(out)})).catch(()=>[]);
-function markInked(k,has){try{const m=JSON.parse(localStorage.getItem('wmh-inked')||'{}');if(has)m[k]=1;else delete m[k];localStorage.setItem('wmh-inked',JSON.stringify(m))}catch(e){}}
+function markInked(k,has){try{const m=JSON.parse(localStorage.getItem(K('inked'))||'{}');if(has)m[k]=1;else delete m[k];localStorage.setItem(K('inked'),JSON.stringify(m))}catch(e){}}
 addEventListener('pagehide',flush);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 
@@ -89,7 +90,8 @@ new ResizeObserver(()=>{if(st.qid)queueRebuild()}).observe(document.documentElem
 
 /* ---------- input ---------- */
 const BLOCK='.sbar,.foot,#layer,.inkbar,header,nav';
-const inArea=t=>st.on&&st.qid&&t&&t.closest&&t.closest('main.wrap')&&!t.closest(BLOCK);
+const FIELD='textarea,input,select,[contenteditable]';
+const inArea=t=>st.on&&st.qid&&t&&t.closest&&t.closest('main.wrap')&&!t.closest(BLOCK)&&!t.closest(FIELD);
 const wants=e=>e.pointerType==='pen'||e.pointerType==='mouse'||(e.pointerType==='touch'&&st.finger);
 let pid=null,downT=0,downX=0,downY=0,moved=0,lastPenUp=0;
 
@@ -182,8 +184,8 @@ barEl.addEventListener('click',e=>{
   savePrefs();bar();
 });
 function toast2(m){document.querySelectorAll('.inktoast').forEach(x=>x.remove());const t=document.createElement('div');t.className='inktoast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2000)}
-function savePrefs(){try{localStorage.setItem('wmh-inkpref',JSON.stringify({on:st.on,tool:st.tool,color:st.color,finger:st.finger}))}catch(e){}}
-try{Object.assign(st,JSON.parse(localStorage.getItem('wmh-inkpref')||'{}'))}catch(e){}
+function savePrefs(){try{localStorage.setItem(K('inkpref'),JSON.stringify({on:st.on,tool:st.tool,color:st.color,finger:st.finger}))}catch(e){}}
+try{Object.assign(st,JSON.parse(localStorage.getItem(K('inkpref'))||'{}'))}catch(e){}
 
 /* ---------- public ---------- */
 window.INK={
@@ -201,7 +203,7 @@ window.INK={
   detach(){flush();st.qid=null;st.strokes=[];cv.style.display='none';barEl.remove();document.body.classList.remove('inking')},
   toggle(){st.on=!st.on;savePrefs();document.body.classList.toggle('inking',st.on);bar();return st.on},
   get on(){return st.on},
-  has(qid){try{return !!JSON.parse(localStorage.getItem('wmh-inked')||'{}')[qid]}catch(e){return false}},
+  has(qid){try{return !!JSON.parse(localStorage.getItem(K('inked'))||'{}')[qid]}catch(e){return false}},
   redraw(){if(st.qid)rebuild()},
   getTs(k){return tsMap()[k]||0},
   setTs,
