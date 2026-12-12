@@ -211,11 +211,15 @@ window.INK={
   getTs(k){return tsMap()[k]||0},
   setTs,
   all(){flush();return idbAll()},
+  /* 판서장(board.js)도 같은 저장소를 씀 → 자동 저장·동기화 공유 */
+  load(k){if(cache.has(k))return Promise.resolve(cache.get(k));return idbGet(k).then(v=>{if(!cache.has(k))cache.set(k,v);return cache.get(k)})},
+  save(k,v){cache.set(k,v);dirty.add(k);scheduleSave();if(k===st.qid){st.strokes=v;st.undo=[];rebuild();bar()}},
   async importRemote(k,strokes,t){
     if((tsMap()[k]||0)>=t||dirty.has(k))return;
     if(k===st.qid&&pid!==null)return;            // 지금 쓰는 중이면 건드리지 않음
     cache.set(k,strokes);await idbSet(k,strokes);markInked(k,strokes.length>0);setTs(k,t);
     if(k===st.qid){st.strokes=strokes;st.undo=[];rebuild();bar()}
+    window.BOARD&&BOARD.remote(k,strokes);
   }
 };
 })();

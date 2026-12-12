@@ -189,6 +189,44 @@ body.inking main.wrap,body.inking main.wrap *{-webkit-user-select:none;user-sele
 .sycode{font:800 20px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.06em;background:var(--bg3);border-radius:12px;padding:12px;text-align:center;user-select:all;-webkit-user-select:all}
 .bko small{font-size:12px;font-weight:500;color:var(--mute)}
 .inkmark{font-size:12px;font-weight:800;color:var(--blue)}
+/* 문제 풀 때 글자 선택·복사 메뉴가 안 뜨게 */
+body.solving{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+body.solving .modal input,body.solving .modal textarea{-webkit-user-select:text;user-select:text}
+.ib.bd.on{background:var(--blue);color:#fff}
+/* 판서장: 패드에선 오른쪽 절반 */
+body.boarded{--bdw:50vw}
+body.boarded .sbar .in{max-width:none;padding-left:16px;padding-right:16px}
+body.boarded main.wrap{max-width:none;width:calc(100vw - var(--bdw));margin:0;padding-left:28px;padding-right:28px}
+body.boarded .foot{right:var(--bdw)}
+body.boarded .inkbar{left:calc((100vw - var(--bdw))/2)}
+.board{position:fixed;right:0;top:var(--sbh,112px);bottom:0;width:var(--bdw,50vw);z-index:5;display:flex;flex-direction:column;background:var(--bg2);border-left:2px solid var(--blue);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.bdbar{display:flex;align-items:center;gap:2px;padding:6px 10px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;flex:none}
+.bdbar b{font-size:16px;white-space:nowrap}.bdbar .sp{flex:1;min-width:8px}
+.bdbar button{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--mute)}
+.bdbar button svg{width:22px;height:22px}.bdbar button.on{background:var(--blue2);color:var(--blue)}.bdbar button:disabled{opacity:.3}
+.bdbar .dot i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line)}.bdbar .dot.on{background:var(--blue2)}.bdbar .dot.on i{outline:2px solid var(--blue);outline-offset:2px}
+.bdbar .txt{width:auto;padding:0 10px;font-size:14px;font-weight:700;color:var(--ink)}
+.bdcv{flex:1;position:relative;touch-action:none;background-color:var(--bg3);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:34px 34px}
+.bdcv canvas{position:absolute;left:0;top:0}
+@media (max-width:759px){
+  body.boarded{--bdw:100vw}
+  body.boarded main.wrap{width:auto;padding-left:16px;padding-right:16px;padding-bottom:calc(52vh + 90px)}
+  body.boarded .foot{right:0}
+  body.boarded .inkbar{left:50%}
+  .board{top:44vh;bottom:var(--fth,76px);border-left:0;border-top:2px solid var(--blue)}
+}
+/* 떠 있는 해설 창: 위쪽을 잡고 옮기고, 오른쪽 아래 모서리로 크기 조절 */
+.xpl{position:fixed;z-index:8;display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 44px rgba(0,0,0,.35);overflow:hidden;min-width:260px;min-height:150px}
+.xph{display:flex;align-items:center;gap:10px;padding:10px 8px 10px 18px;border-bottom:1px solid var(--line);cursor:move;touch-action:none;flex:none}
+.xph b{font-size:17px}.xph small{color:var(--mute);font-size:14px;flex:1}
+.xph .grip{width:36px;height:5px;border-radius:9px;background:var(--line);position:absolute;left:50%;top:5px;transform:translateX(-50%)}
+.xpx{width:40px;height:40px;border-radius:12px;font-size:20px;color:var(--mute)}
+.xpb{flex:1;overflow:auto;padding:14px 18px 22px;font-size:16px;line-height:1.75;-webkit-overflow-scrolling:touch}
+.xpb b{color:var(--blue)}
+.xpg{position:absolute;right:0;bottom:0;width:34px;height:34px;touch-action:none;cursor:nwse-resize;background:linear-gradient(135deg,transparent 52%,var(--mute) 52%,var(--mute) 58%,transparent 58%,transparent 68%,var(--mute) 68%,var(--mute) 74%,transparent 74%)}
+.rsm{background:var(--bg3);border-radius:14px;padding:16px;text-align:center;margin:6px 0 16px;font-size:17px;line-height:1.9}.rsm b{color:var(--blue);font-size:19px}.rsm small{display:block;color:var(--mute);font-size:14px}
+.btns.two{display:grid;grid-template-columns:1fr 1fr}
+.tags i.ing{background:var(--blue);color:#fff}
 </style>
 </head>
 <body>
@@ -197,6 +235,7 @@ body.inking main.wrap,body.inking main.wrap *{-webkit-user-select:none;user-sele
 <script src="config.js"></script>
 <script src="ink.js"></script>
 <script src="sync.js"></script>
+<script src="board.js"></script>
 <script>
 {
 const SUBJ=['일반화학','화재예방과 소화방법','위험물의 성질과 취급'];
@@ -233,6 +272,12 @@ const save=()=>{S.ts=Date.now();saveLocal();window.SYNC&&SYNC.dirty()};
 window.APP={get S(){return S},set S(v){S=v},saveLocal:()=>saveLocal(),render:()=>render(),get view(){return view}};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 let DATA=[],Q={},ROUNDS=[],YEARS=[];
+/* 필기 저장 키: 연습모드는 연습모드끼리, 시험·실전은 모드별로 따로 */
+const ikeyM=(m,id)=>m==='p'?id:m+':'+id;
+const ikey=id=>{const s=S.sess;return ikeyM(s?(s.mode==='v'?(s.src||'t'):s.mode):'p',id)};
+const hasInk=k=>INK.has(k)||INK.has('B|'+k);
+let curShowE=false,pend=null,XP=null;
+try{XP=JSON.parse(localStorage.getItem('wmh-xpl')||'null')}catch(e){}
 let lastQ=null,view='home',year=null,selRound=null,timerId=null,wtab=0,wsel=null;
 const $=s=>document.querySelector(s);
 const app=$('#app'),layer=$('#layer');
@@ -249,6 +294,7 @@ chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="
 list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 3v2.5M15 3v2.5M9 10h7M9 13.5h7M9 17h5"/></svg>',
 grad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4c3 2.5 8 2.5 11 0v-4"/></svg>',
 check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h8l4 4V20.5H6z"/><path d="m9 13.5 2.2 2.2L15.5 11"/></svg>',
+board:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="m7 13 3-3 2 2 4-4M9 21l1.5-4M15 21l-1.5-4"/></svg>',
 pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20l1.2-4.6L16 4.6a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14 6.6l3.4 3.4"/></svg>',
 exit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>',
 grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7.5" cy="7.5" r="3"/><circle cx="16.5" cy="7.5" r="3"/><circle cx="7.5" cy="16.5" r="3"/><circle cx="16.5" cy="16.5" r="3"/></svg>',
@@ -283,7 +329,7 @@ function tabbar(){
 function roundStat(R){const ids=R.qs.map(q=>q.id);return {done:ids.filter(i=>S.ans[i]).length,cnt:S.hist.filter(h=>h.key===R.key).length}}
 function render(){
   stopTimer();
-  if(view!=='solve')INK.detach();
+  if(view!=='solve'){INK.detach();BOARD.detach();document.body.classList.remove('solving')}
   if(view==='solve')return renderSolve();
   if(view==='result')return renderResult();
   let h=header()+'<main class="wrap">';
@@ -301,7 +347,10 @@ function homeV(){
   let sess='';
   if(S.sess){const s=S.sess,ans=Object.keys(s.pick).length;
     sess=`<div class="card"><div class="tags"><i>${s.mode==='p'?'연습모드':s.mode==='t'?'시험모드':'실전모드'}</i></div><div style="font-size:19px;font-weight:800;margin:8px 0 2px">${esc(s.title)}</div><div style="color:var(--mute);font-size:15px">${s.i+1}번까지 진행 · ${ans}/${s.ids.length} 답안 작성</div><div class="btns" style="margin-top:12px"><button class="btn pri" data-a="resume">이어서 풀기</button><button class="btn" data-a="drop">그만두기</button></div></div>`;
-  }else sess=`<div class="card empty"><b>풀고 있는 회차가 없습니다</b><span>회차별 탭에서 회차를 고르고 모드를 선택하세요.</span></div>`;
+  }
+  const sv=Object.entries(S.saved||{});
+  sess+=sv.map(([k,s])=>`<div class="card" style="margin-top:10px"><div class="tags"><i>${s.mode==='p'?'연습모드':s.mode==='t'?'시험모드':'실전모드'}</i></div><div style="font-size:18px;font-weight:800;margin:8px 0 2px">${esc(s.title)}</div><div style="color:var(--mute);font-size:15px">${Object.keys(s.pick).length}/${s.ids.length} 답안 작성</div><div class="btns" style="margin-top:12px"><button class="btn pri" data-rs="${k}">이어서 풀기</button><button class="btn" data-dp="${k}">그만두기</button></div></div>`).join('');
+  if(!sess)sess=`<div class="card empty"><b>풀고 있는 회차가 없습니다</b><span>회차별 탭에서 회차를 고르고 모드를 선택하세요.</span></div>`;
   return `<div class="quote"><button class="dd" data-a="exam">${dd}</button><div><p>“${esc(qt)}”</p><cite>— ${esc(qa)} · ${now.getMonth()+1}월 ${now.getDate()}일</cite></div></div>
   <section class="hero"><small>${ROUNDS.length}개 회차 · ${Object.keys(Q).length}문항 (2020–2026)</small><h2>연습부터 실전까지,<br>필기 한 번에 합격해요</h2>
   <div class="stats"><div><b>${st.solved}</b><span>푼 문제</span></div><div><b>${st.rate}%</b><span>정답률</span></div><div><b>${st.wrong}</b><span>틀린 문제</span></div><div><b>${st.sub}</b><span>제출 횟수</span></div></div></section>
@@ -315,7 +364,7 @@ function roundV(){
   if(year===null)year=YEARS[0];
   const rs=ROUNDS.filter(R=>R.y===year),yi=YEARS.indexOf(year);
   let h=`<div class="yearnav"><button class="circ" data-a="ynext" ${yi>=YEARS.length-1?'disabled':''} aria-label="이전 해">${IC.L}</button><div class="y">${year}년</div><button class="circ" data-a="yprev" ${yi<=0?'disabled':''} aria-label="다음 해">${IC.R}</button></div><div class="grid2">`;
-  h+=rs.map(R=>{const s=roundStat(R);return `<button class="rc ${selRound===R.key?'on':''}" data-r="${R.key}"><div class="tags"><i>CBT</i><i class="g">필기</i><i>기출</i></div><b>${R.r}회</b><div class="n">${R.qs.length}문항 · 푼 문제 ${s.done}</div><div class="p">현재 ${s.cnt}회 학습했어요</div></button>`}).join('')+'</div>';
+  h+=rs.map(R=>{const s=roundStat(R);return `<button class="rc ${selRound===R.key?'on':''}" data-r="${R.key}"><div class="tags"><i>CBT</i><i class="g">필기</i><i>기출</i>${inProg(R.key)?'<i class="ing">풀이중</i>':''}</div><b>${R.r}회</b><div class="n">${R.qs.length}문항 · 푼 문제 ${s.done}</div><div class="p">현재 ${s.cnt}회 학습했어요</div></button>`}).join('')+'</div>';
   const R=ROUNDS.find(R=>R.key===selRound&&R.y===year);
   if(R)h+=`<div class="modes"><h4>${R.y}년 ${R.r}회 · 기출 문제</h4><div class="mrow">
   <button class="tile" data-go="p">${IC.list}<b>연습모드</b><span>풀이 즉시 정답을 확인하며 학습해요</span></button>
@@ -355,9 +404,28 @@ function recV(){
   return h+'<div class="list">'+S.hist.slice().reverse().slice(0,60).map(x=>`<div class="li"><div class="t"><span>${x.date} · ${x.mode}</span><span>${fmt(x.time)}</span></div><div class="q" style="display:flex;justify-content:space-between;gap:10px"><b>${esc(x.title)}</b><span style="font-weight:800;color:${x.pass?'var(--ok)':'var(--bad)'}">${x.score}점</span></div><div style="color:var(--mute);font-size:14px">${x.sub.map((s,k)=>SUBJ[k].slice(0,4)+' '+s).join(' · ')}</div></div>`).join('')+'</div>';
 }
 /* ---------- sessions ---------- */
+function inProg(key){return (S.sess&&S.sess.key===key&&S.sess.mode!=='v')||Object.values(S.saved||{}).some(s=>s.key===key)}
+function stash(){const s=S.sess;if(s&&s.sk&&s.mode!=='v'){S.saved=S.saved||{};S.saved[s.sk]=s}S.sess=null}
+function clearInk(mode,ids){ids.forEach(id=>{const k=ikeyM(mode,id);[k,'B|'+k].forEach(x=>{if(INK.has(x))INK.save(x,[])})})}
 function start(title,ids,mode,opt={}){
   if(!ids.length)return toast('풀 문제가 없어요');
-  S.sess={title,ids,mode,i:0,pick:{},show:{},el:0,limit:mode==='r'?REAL_MIN*60:0,key:opt.key||null,tries:{}};
+  const sk=opt.key?mode+'|'+opt.key:null;
+  const prev=sk?((S.sess&&S.sess.sk===sk)?S.sess:(S.saved||{})[sk]):null;
+  if(sk&&!opt.how){
+    const inked=ids.some(id=>hasInk(ikeyM(mode,id)));
+    if(prev||inked){
+      pend={title,ids,mode,opt};const done=prev?Object.keys(prev.pick).length:0;
+      return modal(`<h4>풀이 중인 이력이 있어요</h4><div class="rsm"><div>총 문제 수 : ${ids.length}</div><b>푼 문제 수 : ${done}</b>${inked?'<small>이 모드에서 쓴 판서 기록이 남아 있어요</small>':''}</div><p>새로풀기를 누르면 이 회차 ${{p:'연습모드',t:'시험모드',r:'실전모드'}[mode]}의 푼 기록과 판서가 모두 지워져요.</p><div class="btns two"><button class="btn" data-a="rfresh">새로풀기</button><button class="btn pri" data-a="rcont">이어풀기</button></div>`);
+    }
+  }
+  if(opt.how==='cont'&&prev){if(S.sess!==prev){stash();delete S.saved[sk];S.sess=prev}save();view='solve';return render()}
+  if(opt.how==='fresh'){
+    clearInk(mode,ids);
+    if(prev){if(S.saved)delete S.saved[sk];if(S.sess===prev)S.sess=null}
+    if(mode==='p')ids.forEach(id=>delete S.ans[id]);
+  }
+  stash();
+  S.sess={title,ids,mode,i:0,pick:{},show:{},el:0,limit:mode==='r'?REAL_MIN*60:0,key:opt.key||null,tries:{},sk};
   if(opt.at)S.sess.i=Math.max(0,ids.indexOf(opt.at));
   save();view='solve';render();
 }
@@ -366,7 +434,8 @@ function renderSolve(){
   const q=Q[s.ids[s.i]],p=s.pick[q.id],prac=s.mode==='p',rev=s.mode==='v';
   const answered=prac&&p!==undefined||rev;
   const sh=s.show[q.id]||{};
-  const showA=answered||sh.a,showE=answered||sh.e;
+  const showA=answered||sh.a,showE=sh.e!==undefined?!!sh.e:answered;curShowE=showE;
+  const bd=BOARD.open;
   const tries=(s.tries&&s.tries[q.id])||[],last=tries.length?tries[tries.length-1]:p;
   let opts=q.o.map((o,k)=>{let c='';
     if(prac){if(answered||showA){if(k===q.a)c='ok';else if(tries.includes(k))c='no'}}
@@ -378,15 +447,17 @@ function renderSolve(){
   else if(rev)ver=`<div class="verdict no">안 푼 문제예요. 정답은 ${q.a+1}번</div>`;
   const ml={p:'연습모드',t:'시험모드',r:'실전모드',v:'다시보기'}[s.mode];
   const tools=s.mode==='t'?`<button class="pill ${sh.e?'on':''}" data-a="showE">해설</button>`:(prac||rev)?`<button class="pill ${showA?'on':''}" data-a="showA">정답</button><button class="pill ${showE?'on':''}" data-a="showE">해설</button>`:'';
-  app.innerHTML=`<div class="sbar"><div class="in"><button class="ib" data-a="leave" aria-label="나가기">${IC.exit}</button><button class="ib" data-a="omr" aria-label="문제 목록">${IC.grid}</button><button class="ib pen ${INK.on?'on':''}" data-a="pen" aria-label="펜슬 필기">${IC.pen}</button>
+  app.innerHTML=`<div class="sbar"><div class="in"><button class="ib" data-a="leave" aria-label="나가기">${IC.exit}</button><button class="ib" data-a="omr" aria-label="문제 목록">${IC.grid}</button><button class="ib pen ${INK.on?'on':''}" data-a="pen" aria-label="문제 위에 필기">${IC.pen}</button><button class="ib bd ${bd?'on':''}" data-a="board" aria-label="판서장">${IC.board}</button>
   ${rev?'':`<div class="timer" id="tm"><span id="tt">${fmt(s.limit?s.limit-s.el:s.el)}</span><button data-a="pause" aria-label="일시정지">${s.paused?"▶":"❚❚"}</button></div>`}
   <button class="endb" data-a="${rev?'leave':'end'}" style="${rev?'margin-left:auto':''}">${rev?'닫기':'풀이종료'}</button></div>
   <div class="meta"><b>위험물산업기사</b> · ${q.y}년 ${q.r}회 ${q.n}번 · ${SUBJ[q.s]}</div></div>
   <main class="wrap"><div class="qhead"><span class="no">${s.i+1}번 문제</span>${tools}<span class="mtag">${ml}</span><button class="ib bm ${S.marks[q.id]?'on':''}" data-a="mark" aria-label="북마크">${S.marks[q.id]?IC.markf:IC.mark}</button></div>
-  <div class="qtext">${q.q}</div>${opts}${ver}${(showE||(s.mode==='t'&&sh.e))?`<div class="exp"><span class="lab">해설</span><div>${q.e}</div></div>`:''}</main>
+  <div class="qtext">${q.q}</div>${opts}${ver}${showE&&!bd?`<div class="exp"><span class="lab">해설</span><div>${q.e}</div></div>`:''}</main>
+  ${showE&&bd?`<div class="xpl" id="xpl" data-noink><div class="xph"><i class="grip"></i><b>해설</b><small>${q.y}년 ${q.r}회 ${q.n}번</small><button class="xpx" data-a="xclose" aria-label="해설 닫기">✕</button></div><div class="xpb">${q.e}</div><i class="xpg"></i></div>`:''}
   <div class="foot"><div class="in"><button data-a="prev" ${s.i?'':'disabled'}>‹ 이전</button><span class="pg"><b>${s.i+1}</b> / ${s.ids.length}</span><button data-a="next">${s.i<s.ids.length-1?'다음 ›':(rev?'끝':'제출 ›')}</button></div></div>`;
   if(lastQ!==q.id){window.scrollTo(0,0);lastQ=q.id}
-  INK.attach(q.id);
+  document.body.classList.add('solving');
+  layoutVars();const ik=ikey(q.id);INK.attach(ik);BOARD.attach('B|'+ik);placeXpl();
   if(!rev&&!s.paused)startTimer();
   if(s.paused)$('#tm').style.opacity=.5;
 }
@@ -415,6 +486,7 @@ function finish(){
   const res={title:s.title,mode:{p:'연습모드',t:'시험모드',r:'실전모드'}[s.mode],score,ok,total:ids.length,answered,sub:subS.map(x=>x===null?'-':x),pass,full,time:s.el,date:today().slice(5).replace('-','/'),key:s.key,ids,pick:s.pick};
   S.hist.push({title:res.title,mode:res.mode,score,sub:res.sub,pass,time:s.el,date:res.date,key:s.key});
   if(S.hist.length>200)S.hist=S.hist.slice(-200);
+  res.m=s.mode;if(s.sk&&S.saved)delete S.saved[s.sk];
   S.last=res;S.sess=null;save();view='result';render();
 }
 function renderResultOld(){
@@ -454,7 +526,7 @@ function omr(){
   const done=s.ids.filter(i=>s.pick[i]!==undefined).length,left=s.ids.length-done;
   const cell=k=>{const id=s.ids[k],q=Q[id],p=s.pick[id];let c='';
     if(p!==undefined)c=live?(p===q.a?'k':'x'):'a';else if(s.mode==='v')c='x';
-    return `<button class="${c} ${k===s.i?'cur':''}" data-j="${k}"><b>${k+1}${INK.has(id)?'<span class="inkmark">✎</span>':''}</b>${p!==undefined?`<small>${'①②③④'[p]}</small>`:''}</button>`};
+    return `<button class="${c} ${k===s.i?'cur':''}" data-j="${k}"><b>${k+1}${hasInk(ikey(id))?'<span class="inkmark">✎</span>':''}</b>${p!==undefined?`<small>${'①②③④'[p]}</small>`:''}</button>`};
   layer.innerHTML=`<div class="ov" data-close="1"><div class="sheet xsheet"><i class="grab"></i><div class="xsh"><h4>답안지</h4><button data-close="1">닫기</button></div>`+
    groups.map((g,k)=>g.length?`<div class="xsec">${k+1}과목 ${SUBJ[k]}</div><div class="xomr">${g.map(cell).join('')}</div>`:'').join('')+
    `<div class="xcnt">안 푼 문제 ${left}개 · 푼 문제 ${done}개</div>`+
@@ -479,6 +551,8 @@ document.addEventListener('click',e=>{
     if(d.m==='all')return start(SUBJ[k]+' 전체 ('+yl+')',ra.map(q=>q.id),'p');
     if(d.m==='rand')return start(SUBJ[k]+' 랜덤 20 ('+yl+')',shuffle(ra).slice(0,20).map(q=>q.id),'t');}
   if(d.o!==undefined)return pick(+d.o);
+  if(d.rs){stash();S.sess=S.saved[d.rs];delete S.saved[d.rs];save();view='solve';return render()}
+  if(d.dp){pend=d.dp;return modal(`<h4>풀이를 그만둘까요?</h4><p>지금까지 고른 답은 채점되지 않아요. 판서는 남아 있어요.</p><div class="btns"><button class="btn pri" data-a="dpok">그만두기</button><button class="btn" data-close="1">계속하기</button></div>`)}
   if(d.j!==undefined){s.i=+d.j;close();save();return renderSolve()}
   if(d.wt!==undefined){wtab=+d.wt;wsel=wsel?new Set():null;return render()}
   if(d.mk){if(S.marks[d.mk])delete S.marks[d.mk];else S.marks[d.mk]=1;save();return render()}
@@ -501,6 +575,10 @@ document.addEventListener('click',e=>{
     case 'resume':view='solve';return render();
     case 'drop':modal(`<h4>풀이를 그만둘까요?</h4><p>지금까지 고른 답은 채점되지 않아요.</p><div class="btns"><button class="btn pri" data-a="dropok">그만두기</button><button class="btn" data-close="1">계속하기</button></div>`);return;
     case 'dropok':S.sess=null;save();close();view='home';return render();
+    case 'dpok':if(S.saved)delete S.saved[pend];pend=null;save();close();return render();
+    case 'rfresh':case 'rcont':{const p=pend;pend=null;close();if(!p)return;start(p.title,p.ids,p.mode,Object.assign({},p.opt,{how:d.a==='rfresh'?'fresh':'cont'}));if(d.a==='rfresh')toast('처음부터 새로 풀어요 · 판서도 지웠어요');return}
+    case 'board':{const on=BOARD.toggle();toast(on?'판서장 열림 · 펜슬로 써요':'판서장 닫힘 · 쓴 내용은 그대로 남아요');return}
+    case 'xclose':{const id=s.ids[s.i];s.show[id]=s.show[id]||{};s.show[id].e=false;return renderSolve()}
     case 'leave':if(s&&s.mode==='v'){S.sess=null;save();view='result';return render()}save();view='home';return render();
     case 'omr':return omr();
     case 'pen':{const on=INK.toggle();b.classList.toggle('on',on);toast(on?'펜슬 필기 켜짐 · 자동 저장돼요':'필기 꺼짐 · 쓴 내용은 그대로 남아요');return}
@@ -508,11 +586,12 @@ document.addEventListener('click',e=>{
     case 'end':return omr();
     case 'endOld':{const left=s.ids.length-Object.keys(s.pick).length;modal(`<h4>풀이를 끝내고 채점할까요?</h4><p>${left?`아직 안 푼 문제가 ${left}개 있어요. `:''}제출하면 점수와 과목별 결과를 보여드려요.</p><div class="btns"><button class="btn pri" data-a="endok">채점하기</button><button class="btn" data-close="1">계속 풀기</button></div>`);return}
     case 'endok':close();return finish();
-    case 'showA':case 'showE':{const id=s.ids[s.i];s.show[id]=s.show[id]||{};s.show[id][d.a==='showA'?'a':'e']=!s.show[id][d.a==='showA'?'a':'e'];return renderSolve()}
+    case 'showA':{const id=s.ids[s.i];s.show[id]=s.show[id]||{};s.show[id].a=!s.show[id].a;return renderSolve()}
+    case 'showE':{const id=s.ids[s.i];s.show[id]=s.show[id]||{};s.show[id].e=!curShowE;return renderSolve()}
     case 'mark':{const id=s.ids[s.i];if(S.marks[id])delete S.marks[id];else S.marks[id]=1;save();return renderSolve()}
     case 'prev':s.i--;save();return renderSolve();
     case 'next':if(s.i<s.ids.length-1){s.i++;save();return renderSolve()}if(s.mode==='v'){S.sess=null;save();view='result';return render()}b.dataset.a='end';return b.click();
-    case 'revw':case 'reva':{const r=S.last,ids=d.a==='revw'?r.ids.filter(i=>r.pick[i]!==Q[i].a):r.ids;S.sess={title:r.title+' 다시보기',ids,mode:'v',i:0,pick:r.pick,show:{},el:0,limit:0};view='solve';return render()}
+    case 'revw':case 'reva':{const r=S.last,ids=d.a==='revw'?r.ids.filter(i=>r.pick[i]!==Q[i].a):r.ids;stash();S.sess={title:r.title+' 다시보기',ids,mode:'v',src:r.m||'t',i:0,pick:r.pick,show:{},el:0,limit:0};view='solve';return render()}
     case 'gohome':view='home';return render();
     case 'retry':{const r=S.last;return start(r.title+' 틀린 문제',r.ids.filter(i=>Q[i]&&r.pick[i]!==Q[i].a),'p')}
     case 'bk':modal(`<h4>기록 백업</h4><p>아래 코드를 복사해서 메모장에 보관하세요. 기록이 사라지면 '백업 불러오기'에 붙여넣으면 돼요.</p><textarea id="bt" readonly>${esc(JSON.stringify(S))}</textarea><div class="btns"><button class="btn pri" data-a="bkcopy">복사</button><button class="btn" data-close="1">닫기</button></div>`);return;
@@ -522,6 +601,28 @@ document.addEventListener('click',e=>{
   }
 });
 document.addEventListener('change',e=>{if(e.target.id==='yf'||e.target.id==='yt'){let a=+$('#yf').value,b=+$('#yt').value;if(a>b)[a,b]=[b,a];S.yr=[a,b];save();render()}});
+/* ---------- 판서장 레이아웃 · 떠 있는 해설 창 ---------- */
+function layoutVars(){const sb=$('.sbar'),ft=$('.foot'),st=document.documentElement.style;if(sb)st.setProperty('--sbh',sb.offsetHeight+'px');if(ft)st.setProperty('--fth',ft.offsetHeight+'px')}
+function placeXpl(){
+  const el=$('#xpl');if(!el)return;
+  const vw=innerWidth,vh=innerHeight,top=($('.sbar')?.offsetHeight||0)+8;
+  if(!XP)XP={x:vw*(vw>=760?.52:.04),y:top+12,w:vw>=760?vw*.45:vw*.92,h:vh*.48};
+  XP.w=Math.max(260,Math.min(XP.w,vw-16));XP.h=Math.max(150,Math.min(XP.h,vh-top-8));
+  XP.x=Math.max(8,Math.min(XP.x,vw-XP.w-8));XP.y=Math.max(top,Math.min(XP.y,vh-XP.h-8));
+  Object.assign(el.style,{left:XP.x+'px',top:XP.y+'px',width:XP.w+'px',height:XP.h+'px'});
+}
+document.addEventListener('pointerdown',e=>{
+  const g=e.target.closest('.xpg'),hd=e.target.closest('.xph');
+  if(!g&&(!hd||e.target.closest('button')))return;
+  const el=$('#xpl');if(!el)return;e.preventDefault();
+  const r=el.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,id=e.pointerId;
+  const mv=ev=>{if(ev.pointerId!==id)return;ev.preventDefault();
+    if(g){XP.w=r.width+ev.clientX-sx;XP.h=r.height+ev.clientY-sy}else{XP.x=r.left+ev.clientX-sx;XP.y=r.top+ev.clientY-sy}placeXpl()};
+  const up=ev=>{if(ev.pointerId!==id)return;removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);try{localStorage.setItem('wmh-xpl',JSON.stringify(XP))}catch(err){}};
+  addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up);
+});
+addEventListener('resize',()=>{if(view==='solve'){layoutVars();placeXpl()}});
+window.onBoardToggle=()=>{if(view==='solve')renderSolve()};
 document.addEventListener('keydown',e=>{if(view!=='solve'||e.target.tagName==='INPUT')return;if(e.key>='1'&&e.key<='4')pick(+e.key-1);if(e.key==='ArrowRight')$('[data-a=next]')?.click();if(e.key==='ArrowLeft')$('[data-a=prev]:not(:disabled)')?.click()});
 fetch('data.json').then(r=>r.json()).then(d=>{
   DATA=d;
