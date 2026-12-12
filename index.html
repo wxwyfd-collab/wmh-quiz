@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1d2026">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="위험물필기">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -227,6 +227,86 @@ body.boarded .inkbar{left:calc((100vw - var(--bdw))/2)}
 .rsm{background:var(--bg3);border-radius:14px;padding:16px;text-align:center;margin:6px 0 16px;font-size:17px;line-height:1.9}.rsm b{color:var(--blue);font-size:19px}.rsm small{display:block;color:var(--mute);font-size:14px}
 .btns.two{display:grid;grid-template-columns:1fr 1fr}
 .tags i.ing{background:var(--blue);color:#fff}
+/* 시험지 모드 선택 */
+.msel{min-height:58px;border-radius:12px;border:2px solid #b9c3d1;background:#f4f7fb;font-size:18px;font-weight:700;color:#333}
+.msel.on{background:#ff8a00;border-color:#ff8a00;color:#fff}
+.minfo{text-align:center;color:#222!important;font-size:16px!important;margin:16px 0 20px!important}
+.btn.wide{width:100%;min-height:54px;font-size:17px}
+/* ---------- CBT 시험 화면 (실제 시험장 화면처럼) ---------- */
+.cbt{position:fixed;inset:0;z-index:10;background:#fff;color:#111;display:grid;grid-template-columns:1fr 280px;grid-template-rows:auto 50px 1fr auto;font-family:"Noto Sans KR",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cbt button{color:inherit}
+.ch{grid-area:1/1;background:#6d9bd3;color:#fff;display:flex;align-items:center;gap:14px;padding:calc(10px + env(safe-area-inset-top)) 18px 10px}
+.ch .cno{flex:none;width:52px;height:52px;border-radius:50%;background:#1b9c8c;border:3px solid #fff;display:grid;place-items:center;font-size:24px;font-weight:700}
+.ch h2{margin:0;font-size:26px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch .cid{font-size:15px;line-height:1.7;text-align:left;opacity:.95;white-space:nowrap}
+.ch .cx{border:1.5px solid rgba(255,255,255,.7);border-radius:8px;padding:6px 10px;font-size:14px;font-weight:700;color:#fff}
+.ct{grid-area:1/2;background:#2f4f8f;color:#fff;display:flex;align-items:center;justify-content:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
+.ct small{font-size:14px;line-height:1.45;text-align:center}
+.ct .ctm{background:#fff;color:#1f3f7f;border-radius:6px;padding:6px 14px;font-size:26px;font-weight:500;font-variant-numeric:tabular-nums}
+.ct.warn .ctm{color:#e03a3a}
+.cs{grid-area:2/1;background:#e9f1fb;border-bottom:1px solid #c9d7ea;display:flex;align-items:center;gap:10px;padding:0 18px}
+.cs .csj{font-size:20px;font-weight:700;color:#3a5f9c;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs .clab{font-size:13px;line-height:1.2;color:#3a5f9c;text-align:center}
+.cs .ctl{width:44px;height:38px;border-radius:7px;border:1px solid #b8c8de;background:#fff;font-size:11px;color:#3a5f9c;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.cs .ctl.on{background:#a9c8f5;border-color:#7fa7e0}
+.cs .ctl i{font-style:normal;font-size:15px}
+.cs .lay{display:flex;width:44px;height:38px;border-radius:7px;border:1px solid #b8c8de;background:#fff;overflow:hidden}
+.cs .lay.on{background:#a9c8f5}.cs .lay span{flex:1}.cs .lay.two span:first-child{border-right:1.5px solid #7fa7e0}
+.cs .ccal{background:#2f4f8f;color:#fff!important;border-radius:7px;padding:0 14px;height:38px;font-size:15px;font-weight:500;margin-left:8px}
+.coh{grid-area:2/2;background:#4a70b8;color:#fff;display:grid;place-items:center;font-size:20px;font-weight:500}
+.cq{grid-area:3/1;overflow:auto;display:grid;-webkit-overflow-scrolling:touch}
+.cq.two{grid-template-columns:1fr 1fr}.cq.two .cqq:first-child{border-right:2px solid #dde3ec}
+.cqq{padding:26px 26px 40px;font-size:18px}
+.cbt.big .cqq{font-size:22px}
+.cqt{display:flex;gap:8px;align-items:flex-start;font-weight:700;line-height:1.75}
+.cqt .cnum{flex:none}
+.cqt .qb{flex:1}
+.cbt .cchk{flex:none;width:24px;height:24px;margin-top:4px;border:2px solid #9ec1ea;border-radius:3px;background:#fff;color:transparent;font-size:15px;line-height:1;font-weight:900;display:grid;place-items:center}
+.cbt .cchk.on{background:#4a8be0;border-color:#4a8be0;color:#fff}
+.cops{margin:18px 0 0 18px}
+.cop{display:flex;gap:16px;align-items:center;width:100%;text-align:left;padding:9px 6px;border-radius:8px;line-height:1.55}
+.cop .cn{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid #222;display:grid;place-items:center;font-size:16px;font-weight:500}
+.cop.on .cn{background:#fff;box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 30px #111;color:transparent}
+.cbt .qb img,.cbt .cop img{background:none;padding:0;mix-blend-mode:multiply;max-width:100%;height:auto;vertical-align:middle}
+.co{grid-area:3/2;overflow:auto;background:#fff;border-left:1px solid #c9d7ea;-webkit-overflow-scrolling:touch}
+.orow{display:grid;grid-template-columns:44px 52px repeat(4,1fr);align-items:center;height:56px;border-bottom:1px solid #eef2f7}
+.orow .onum{height:100%;background:#dce8f8;color:#3b6fc0;font-size:18px;font-weight:500}
+.orow.cur .onum{background:#3b6fc0;color:#fff}
+.cbt .ochk{justify-self:center;width:24px;height:24px;border:2px solid #4a70b8;border-radius:3px;background:#fff;color:transparent;font-weight:900;font-size:14px;display:grid;place-items:center}
+.cbt .ochk.on{background:#4a70b8;color:#fff}
+.oc{justify-self:center;width:28px;height:28px;border-radius:50%;border:1.8px solid #3b8ad8;color:#3b8ad8!important;font-size:14px;font-weight:500;display:grid;place-items:center}
+.oc.on{background:#3b8ad8;color:#fff!important;box-shadow:inset 0 0 0 3px #fff}
+.cf{grid-area:4/1;background:#eaf1fa;border-top:1px solid #c9d7ea;display:flex;align-items:center;gap:12px;padding:10px 18px calc(10px + env(safe-area-inset-bottom))}
+.cf .cfb{background:#fff;border:1px solid #c3d2e6;border-radius:6px;padding:8px 14px;font-size:17px;font-weight:500;color:#3b6fc0!important;white-space:nowrap}
+.cf .sp{flex:1}
+.cf .cpg{font-size:20px;font-weight:500;color:#3b6fc0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cf .cnx{background:#fff;border:1px solid #c3d2e6;border-radius:6px;padding:8px 18px;font-size:18px;font-weight:700;color:#3b6fc0!important;white-space:nowrap}
+.cf .cnx:disabled{opacity:.35}
+.csub{grid-area:4/2;background:#2a4478;color:#fff!important;font-size:20px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:16px;padding-bottom:env(safe-area-inset-bottom)}
+.csub i{width:40px;height:40px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font-style:normal;font-size:20px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;max-height:50vh;overflow:auto;margin-bottom:14px}
+.cgrid button{height:46px;border-radius:8px;border:1.5px solid var(--line);font-weight:700}
+.cgrid button.a{background:var(--blue2);border-color:var(--blue);color:var(--blue)}
+/* 계산기 */
+#calc{position:fixed;z-index:15;right:300px;top:130px;width:300px;background:#f2f4f7;border:1px solid #b8c3d3;border-radius:14px;box-shadow:0 16px 44px rgba(0,0,0,.3);padding:12px;color:#111;-webkit-user-select:none;user-select:none}
+#calc .cbh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-weight:700;touch-action:none;cursor:move}
+#calc .cbh button{width:34px;height:34px;font-size:18px;color:#555}
+#calc .cdisp{background:#fff;border:1px solid #c9d2df;border-radius:8px;padding:8px 12px;text-align:right;margin-bottom:10px;min-height:66px}
+#calc .cdisp small{display:block;color:#7a8594;font-size:14px;min-height:20px;word-break:break-all}
+#calc .cdisp b{font-size:26px;font-weight:600;word-break:break-all}
+#calc .ckeys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#calc .ckeys button{height:48px;border-radius:9px;background:#fff;border:1px solid #cfd6e0;font-size:19px;font-weight:600}
+#calc .ckeys button.op{background:#e3ebf7;color:#2f4f8f}
+#calc .ckeys button.eq{background:#2f4f8f;color:#fff}
+@media (max-width:759px){
+  .cbt{grid-template-columns:1fr 150px}
+  .ch h2{font-size:18px}.ch .cid{display:none}.ch .cno{width:40px;height:40px;font-size:18px}
+  .ct{flex-direction:column;gap:2px}.ct small{font-size:11px}.ct .ctm{font-size:17px;padding:3px 8px}
+  .cs .clab,.cs .lay,.cs .ctl{display:none}
+  .orow{grid-template-columns:0 34px repeat(4,1fr);height:46px}.ochk{display:none}.oc{width:22px;height:22px;font-size:11px}
+  .cf .cfb{display:none}.csub{font-size:15px;gap:6px}.csub i{display:none}
+  #calc{right:8px;left:8px;width:auto;top:120px}
+}
 </style>
 </head>
 <body>
@@ -329,7 +409,7 @@ function tabbar(){
 function roundStat(R){const ids=R.qs.map(q=>q.id);return {done:ids.filter(i=>S.ans[i]).length,cnt:S.hist.filter(h=>h.key===R.key).length}}
 function render(){
   stopTimer();
-  if(view!=='solve'){INK.detach();BOARD.detach();document.body.classList.remove('solving')}
+  if(view!=='solve'){INK.detach();BOARD.detach();document.body.classList.remove('solving');$('#calc')?.remove()}
   if(view==='solve')return renderSolve();
   if(view==='result')return renderResult();
   let h=header()+'<main class="wrap">';
@@ -419,18 +499,20 @@ function start(title,ids,mode,opt={}){
     }
   }
   if(opt.how==='cont'&&prev){if(S.sess!==prev){stash();delete S.saved[sk];S.sess=prev}save();view='solve';return render()}
+  if((mode==='t'||mode==='r')&&opt.cbt===undefined){pend={title,ids,mode,opt:Object.assign({},opt,{how:opt.how||'new'})};return cbtSel()}
   if(opt.how==='fresh'){
     clearInk(mode,ids);
     if(prev){if(S.saved)delete S.saved[sk];if(S.sess===prev)S.sess=null}
     if(mode==='p')ids.forEach(id=>delete S.ans[id]);
   }
   stash();
-  S.sess={title,ids,mode,i:0,pick:{},show:{},el:0,limit:mode==='r'?REAL_MIN*60:0,key:opt.key||null,tries:{},sk};
+  S.sess={title,ids,mode,i:0,pick:{},show:{},el:0,limit:mode==='r'?REAL_MIN*60:0,key:opt.key||null,tries:{},sk,cbt:!!opt.cbt,flag:{}};
   if(opt.at)S.sess.i=Math.max(0,ids.indexOf(opt.at));
   save();view='solve';render();
 }
 function renderSolve(){
   const s=S.sess;if(!s){view='home';return render()}
+  if(s.cbt&&s.mode!=='v')return renderCbt();
   const q=Q[s.ids[s.i]],p=s.pick[q.id],prac=s.mode==='p',rev=s.mode==='v';
   const answered=prac&&p!==undefined||rev;
   const sh=s.show[q.id]||{};
@@ -551,9 +633,12 @@ document.addEventListener('click',e=>{
     if(d.m==='all')return start(SUBJ[k]+' 전체 ('+yl+')',ra.map(q=>q.id),'p');
     if(d.m==='rand')return start(SUBJ[k]+' 랜덤 20 ('+yl+')',shuffle(ra).slice(0,20).map(q=>q.id),'t');}
   if(d.o!==undefined)return pick(+d.o);
+  if(d.cp){const s2=S.sess;s2.pick[d.cp]=+d.cj;s2.i=s2.ids.indexOf(d.cp);save();return renderCbt()}
+  if(d.cf){const s2=S.sess;s2.flag=s2.flag||{};if(s2.flag[d.cf])delete s2.flag[d.cf];else s2.flag[d.cf]=1;save();return renderCbt()}
+  if(d.cg!==undefined&&S.sess&&S.sess.cbt){S.sess.i=+d.cg;close();save();return renderCbt()}
   if(d.rs){stash();S.sess=S.saved[d.rs];delete S.saved[d.rs];save();view='solve';return render()}
   if(d.dp){pend=d.dp;return modal(`<h4>풀이를 그만둘까요?</h4><p>지금까지 고른 답은 채점되지 않아요. 판서는 남아 있어요.</p><div class="btns"><button class="btn pri" data-a="dpok">그만두기</button><button class="btn" data-close="1">계속하기</button></div>`)}
-  if(d.j!==undefined){s.i=+d.j;close();save();return renderSolve()}
+  if(d.j!==undefined&&s){s.i=+d.j;close();save();return renderSolve()}
   if(d.wt!==undefined){wtab=+d.wt;wsel=wsel?new Set():null;return render()}
   if(d.mk){if(S.marks[d.mk])delete S.marks[d.mk];else S.marks[d.mk]=1;save();return render()}
   if(d.wq){if(wsel){wsel.has(d.wq)?wsel.delete(d.wq):wsel.add(d.wq);return render()}return start(SUBJ[wtab]+' 틀린문제',wlist(wtab),'p',{at:d.wq})}
@@ -575,6 +660,14 @@ document.addEventListener('click',e=>{
     case 'resume':view='solve';return render();
     case 'drop':modal(`<h4>풀이를 그만둘까요?</h4><p>지금까지 고른 답은 채점되지 않아요.</p><div class="btns"><button class="btn pri" data-a="dropok">그만두기</button><button class="btn" data-close="1">계속하기</button></div>`);return;
     case 'dropok':S.sess=null;save();close();view='home';return render();
+    case 'msel':CB.cbt=d.v==='1';saveCB();return cbtSel();
+    case 'mgo':{const p=pend;pend=null;close();if(!p)return;return start(p.title,p.ids,p.mode,Object.assign({},p.opt,{cbt:CB.cbt}))}
+    case 'cfs':CB.fs=+d.v;saveCB();return renderCbt();
+    case 'clay':CB.cols=+d.v;saveCB();return renderCbt();
+    case 'cpg':{const per=cbtPer(),pg=Math.floor(s.i/per)+(+d.v);s.i=Math.max(0,Math.min(s.ids.length-1,pg*per));save();return renderCbt()}
+    case 'clist':return cbtList(d.v);
+    case 'calc':return $('#calc')?$('#calc').remove():calcEl();
+    case 'csub':{const left=s.ids.filter(i=>s.pick[i]===undefined).length;return modal(`<h4>답안을 제출할까요?</h4><p>${left?`아직 표기하지 않은 문제가 ${left}개 있어요. `:'모든 문제에 답을 표기했어요. '}제출하면 채점 결과를 보여드려요.</p><div class="btns"><button class="btn pri" data-a="endok">답안 제출</button><button class="btn" data-close="1">계속 풀기</button></div>`)}
     case 'dpok':if(S.saved)delete S.saved[pend];pend=null;save();close();return render();
     case 'rfresh':case 'rcont':{const p=pend;pend=null;close();if(!p)return;start(p.title,p.ids,p.mode,Object.assign({},p.opt,{how:d.a==='rfresh'?'fresh':'cont'}));if(d.a==='rfresh')toast('처음부터 새로 풀어요 · 판서도 지웠어요');return}
     case 'board':{const on=BOARD.toggle();toast(on?'판서장 열림 · 펜슬로 써요':'판서장 닫힘 · 쓴 내용은 그대로 남아요');return}
@@ -601,6 +694,77 @@ document.addEventListener('click',e=>{
   }
 });
 document.addEventListener('change',e=>{if(e.target.id==='yf'||e.target.id==='yt'){let a=+$('#yf').value,b=+$('#yt').value;if(a>b)[a,b]=[b,a];S.yr=[a,b];save();render()}});
+/* ---------- 시험지 모드 선택 · CBT 화면 ---------- */
+let CB={cbt:true,fs:0,cols:0};try{Object.assign(CB,JSON.parse(localStorage.getItem('wmh-cbt')||'{}'))}catch(e){}
+const saveCB=()=>{try{localStorage.setItem('wmh-cbt',JSON.stringify(CB))}catch(e){}};
+function cbtSel(){
+  layer.innerHTML=`<div class="ov c" data-close="1"><div class="modal" style="max-width:520px;position:relative;text-align:center"><button data-close="1" aria-label="닫기" style="position:absolute;right:14px;top:12px;font-size:22px;color:var(--mute);width:40px;height:40px">✕</button><h4 style="font-size:22px">시험지 모드 선택</h4><p>시험지의 모드를 선택해 주세요</p>
+  <div class="btns two"><button class="msel ${CB.cbt?'':'on'}" data-a="msel" data-v="0">기본모드</button><button class="msel ${CB.cbt?'on':''}" data-a="msel" data-v="1">CBT모드</button></div>
+  <p class="minfo">ⓘ ${CB.cbt?'실제 시험장의 CBT화면과 동일합니다.':'앱 기본 화면이에요. 판서장과 펜슬 필기를 쓸 수 있어요.'}</p>
+  <button class="btn pri wide" data-a="mgo">시작하기</button></div></div>`;
+}
+const cbtPer=()=>CB.cols?CB.cols:(innerWidth>=1000?2:1);
+const pad3=n=>String(n).padStart(3,'0');
+function renderCbt(){
+  const s=S.sess,n=s.ids.length,per=cbtPer(),pg=Math.floor(s.i/per),pages=Math.ceil(n/per);
+  s.flag=s.flag||{};
+  const on=s.ids.slice(pg*per,pg*per+per);
+  const left=s.ids.filter(i=>s.pick[i]===undefined).length,flags=s.ids.filter(i=>s.flag[i]).length;
+  const q0=Q[on[0]];
+  const qhtml=on.map(id=>{const q=Q[id],k=s.ids.indexOf(id),p=s.pick[id];
+    return `<div class="cqq"><div class="cqt"><button class="cchk ${s.flag[id]?'on':''}" data-cf="${id}" aria-label="체크">✓</button><span class="cnum">${k+1}.</span><div class="qb">${q.q}</div></div>
+    <div class="cops">${q.o.map((o,j)=>`<button class="cop ${p===j?'on':''}" data-cp="${id}" data-cj="${j}"><span class="cn">${j+1}</span><span>${o}</span></button>`).join('')}</div></div>`}).join('');
+  const omr=s.ids.map((id,k)=>{const p=s.pick[id];return `<div class="orow ${on.includes(id)?'cur':''}"><button class="ochk ${s.flag[id]?'on':''}" data-cf="${id}" aria-label="체크">✓</button><button class="onum" data-cg="${k}">${k+1}</button>${[0,1,2,3].map(j=>`<button class="oc ${p===j?'on':''}" data-cp="${id}" data-cj="${j}">${j+1}</button>`).join('')}</div>`}).join('');
+  const lim=s.limit,lt=lim?Math.round(lim/60):0,ltxt=lt>=60?(lt/60|0)+'시간'+(lt%60?' '+lt%60+'분':''):lt+'분';
+  app.innerHTML=`<div class="cbt ${CB.fs?'big':''}">
+  <div class="ch"><span class="cno">01</span><h2>위험물산업기사 ${esc(s.title)}</h2><div class="cid">수험번호 : 00000000<br>수험자명 : 수험자</div><button class="cx" data-a="leave">나가기</button></div>
+  <div class="ct" id="tm"><small>${lim?'제한 시간<br>'+ltxt:'경과<br>시간'}</small><span class="ctm" id="tt">${fmt(lim?lim-s.el:s.el)}</span></div>
+  <div class="cs"><span class="csj">과목 : ${SUBJ[q0.s]}</span><span class="clab">글자<br>크기</span><button class="ctl ${CB.fs?'':'on'}" data-a="cfs" data-v="0"><i>🔍</i>기본</button><button class="ctl ${CB.fs?'on':''}" data-a="cfs" data-v="1"><i>⊕</i>확대</button>
+  <span class="clab" style="margin-left:8px">화면<br>배치</span><button class="lay two ${per===2?'on':''}" data-a="clay" data-v="2" aria-label="2단"><span></span><span></span></button><button class="lay ${per===1?'on':''}" data-a="clay" data-v="1" aria-label="1단"><span></span></button>
+  <button class="ccal" data-a="calc">▦ 계산기</button></div>
+  <div class="coh">답안 표기란</div>
+  <div class="cq ${per===2?'two':''}" id="cq">${qhtml}</div>
+  <div class="co" id="co">${omr}</div>
+  <div class="cf"><button class="cfb" data-a="clist" data-v="all">전체 문제(${pad3(n)})</button><button class="cfb" data-a="clist" data-v="left">남은 문제(${pad3(left)})</button><button class="cfb" data-a="clist" data-v="flag">체크 문제(${pad3(flags)})</button><span class="sp"></span>
+  <button class="cnx" data-a="cpg" data-v="-1" ${pg?'':'disabled'}>◀ 이전</button><span class="cpg">${pg+1}/${pages}</span><button class="cnx" data-a="cpg" data-v="1" ${pg<pages-1?'':'disabled'}>다음 ▶</button></div>
+  <button class="csub" data-a="csub">답안 제출 <i>→</i></button></div>`;
+  INK.detach();BOARD.detach();document.body.classList.add('solving');
+  const cur=$('#co .orow.cur');if(cur){const co=$('#co'),r=cur.offsetTop;if(r<co.scrollTop||r>co.scrollTop+co.clientHeight-60)co.scrollTop=r-co.clientHeight/3}
+  if(lastQ!==on[0]){$('#cq').scrollTop=0;lastQ=on[0]}
+  startTimer();
+}
+function cbtList(v){
+  const s=S.sess,ids=s.ids.filter(i=>v==='left'?s.pick[i]===undefined:v==='flag'?s.flag[i]:true);
+  modal(`<h4>${v==='left'?'남은 문제':v==='flag'?'체크 문제':'전체 문제'} ${ids.length}개</h4><p>번호를 누르면 그 문제로 가요.</p>${ids.length?`<div class="cgrid">${ids.map(i=>{const k=s.ids.indexOf(i);return `<button class="${s.pick[i]!==undefined?'a':''}" data-cg="${k}">${k+1}</button>`}).join('')}</div>`:''}<div class="btns"><button class="btn" data-close="1">닫기</button></div>`);
+}
+/* 계산기 */
+let cexp='',cres='';
+function calcEl(){
+  let el=$('#calc');
+  if(!el){el=document.createElement('div');el.id='calc';document.body.appendChild(el);
+    el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();calcKey(b.dataset.k)});
+    el.addEventListener('pointerdown',e=>{const hd=e.target.closest('.cbh');if(!hd||e.target.closest('button'))return;e.preventDefault();const r=el.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,id=e.pointerId;
+      const mv=ev=>{if(ev.pointerId!==id)return;el.style.left=Math.max(0,Math.min(innerWidth-r.width,r.left+ev.clientX-sx))+'px';el.style.top=Math.max(0,Math.min(innerHeight-60,r.top+ev.clientY-sy))+'px';el.style.right='auto'};
+      const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)});}
+  const K=[['C','op'],['←','op'],['(','op'],[')','op'],['7'],['8'],['9'],['÷','op'],['4'],['5'],['6'],['×','op'],['1'],['2'],['3'],['−','op'],['0'],['.'],['√','op'],['+','op'],['x²','op'],['%','op'],['±','op'],['=','eq']];
+  el.innerHTML=`<div class="cbh"><span>계산기</span><button data-k="x" aria-label="닫기">✕</button></div><div class="cdisp"><small>${esc(cexp)||'&nbsp;'}</small><b>${esc(cres||'0')}</b></div><div class="ckeys">${K.map(([k,c])=>`<button class="${c||''}" data-k="${k}">${k}</button>`).join('')}</div>`;
+}
+function calcEval(x){
+  const t=x.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/√\(?([0-9.]+)\)?/g,'Math.sqrt($1)').replace(/([0-9.)]+)²/g,'($1)**2').replace(/%/g,'/100');
+  if(!/^[0-9+\-*/().\sMathsqrt]*$/.test(t))throw 0;
+  const v=Function('"use strict";return ('+t+')')();if(!isFinite(v))throw 0;return String(+v.toPrecision(12));
+}
+function calcKey(k){
+  if(k==='x'){$('#calc')?.remove();return}
+  if(k==='C'){cexp='';cres=''}
+  else if(k==='←')cexp=cexp.slice(0,-1);
+  else if(k==='='){try{cres=calcEval(cexp);cexp=cexp+' ='}catch(e){cres='오류'}}
+  else if(k==='x²')cexp+='²';
+  else if(k==='±')cexp=cexp.startsWith('−(')?cexp.slice(2,-1):'−('+cexp+')';
+  else{if(cexp.endsWith(' =')){cexp=/[0-9.√(]/.test(k)?'':cres}cexp+=k}
+  if(k!=='='&&k!=='C'){try{cres=cexp?calcEval(cexp):''}catch(e){}}
+  calcEl();
+}
 /* ---------- 판서장 레이아웃 · 떠 있는 해설 창 ---------- */
 function layoutVars(){const sb=$('.sbar'),ft=$('.foot'),st=document.documentElement.style;if(sb)st.setProperty('--sbh',sb.offsetHeight+'px');if(ft)st.setProperty('--fth',ft.offsetHeight+'px')}
 function placeXpl(){
