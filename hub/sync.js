@@ -27,7 +27,7 @@ function merge(a,b){
   if(!b)return a;if(!a)return b;
   const newer=(a.ts||0)>=(b.ts||0)?a:b,older=newer===a?b:a;
   const n=JSON.parse(JSON.stringify(newer));
-  ['ans','wrong','wdate','marks','days'].forEach(k=>n[k]=n[k]||{});n.hist=n.hist||[];
+  ['ans','wrong','wdate','marks','days','tsec'].forEach(k=>n[k]=n[k]||{});n.hist=n.hist||[];
   const oa=older.ans||{};
   for(const k in oa)if(!n.ans[k]||(oa[k].t||0)>(n.ans[k].t||0))n.ans[k]=oa[k];
   /* 오래된 쪽에서 마지막 동기화 뒤에 새로 틀린 문제만 더함 (다른 기기에서 지운 건 되살리지 않음) */
@@ -37,6 +37,8 @@ function merge(a,b){
   (older.hist||[]).forEach(h=>{if(!seen.has(key(h))){n.hist.push(h);seen.add(key(h))}});
   if(n.hist.length>200)n.hist=n.hist.slice(-200);
   for(const d in (older.days||{}))n.days[d]=Math.max(n.days[d]||0,older.days[d]);
+  for(const d in (older.tsec||{}))n.tsec[d]=Math.max(n.tsec[d]||0,older.tsec[d]);
+  n.runs=Math.max(n.runs||0,older.runs||0);
   if(!n.exam&&older.exam)n.exam=older.exam;
   n.ts=Math.max(a.ts||0,b.ts||0);
   return n;
