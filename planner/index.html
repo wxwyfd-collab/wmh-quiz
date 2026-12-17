@@ -200,6 +200,41 @@ nav.tab button svg{width:25px;height:25px}nav.tab button.on{color:var(--blue);fo
 .guide p{color:var(--mute);margin:0 0 8px;font-size:14.5px}.guide ol{margin:6px 0 12px;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:15px}
 .guide small{color:var(--mute)}.guide .nm{background:var(--bg3);border-radius:6px;padding:1px 6px;user-select:all;-webkit-user-select:all}
 .guide .nt{font-size:13px;background:var(--bg3);border-radius:12px;padding:10px 12px;line-height:1.6}
+.evo-t{padding:16px 12px}
+.trunk{display:flex;align-items:flex-start;justify-content:center}
+.tn{display:flex;flex-direction:column;align-items:center;text-align:center;width:31%;gap:3px}
+.tn .tb{width:64px;height:64px;border-radius:50%;background:var(--bg3);border:3px solid var(--line);display:grid;place-items:center;font-size:32px;filter:grayscale(1);opacity:.5}
+.tn.on .tb{filter:none;opacity:1;border-color:#ffb703;background:#fff7dc}
+:root:not([data-theme=light]) .tn.on .tb{background:#3a3320}
+.tn.cur .tb{box-shadow:0 0 0 5px rgba(255,183,3,.25);animation:bob 1.6s ease-in-out infinite}
+.tn b{font-size:13.5px;font-weight:800}.tn small{font-size:11.5px;color:var(--mute);line-height:1.35}
+.tl{flex:1;height:3px;background:var(--line);margin-top:31px;min-width:8px;border-radius:2px}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.fork{text-align:center;margin:12px 0;font-size:13px;font-weight:700;color:var(--mute)}
+.brs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:600px){.brs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.br{background:var(--bg2);border:2px solid var(--bc);border-radius:18px;padding:10px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;position:relative;overflow:hidden}
+.br::before{content:"";position:absolute;inset:0 0 auto;height:70px;background:var(--bc);opacity:.12}
+.br.off{opacity:.45;filter:grayscale(.8);border-style:dashed}
+.br.max{box-shadow:0 0 0 4px rgba(255,183,3,.35)}
+.brh{display:flex;width:100%;justify-content:space-between;align-items:center;position:relative}
+.bco{font-weight:800;font-size:14.5px;color:#fff;background:var(--bc);border-radius:8px;padding:1px 8px}
+.blv{font-size:12px;font-weight:800;color:var(--mute)}
+.bfi{font-size:46px;line-height:1.1;margin-top:4px;position:relative}.bfi .egg{filter:saturate(.6)}
+.bfn{font-size:15px;font-weight:800;line-height:1.3}
+.bdots{display:flex;gap:4px;margin:2px 0}.bdots i{width:16px;height:6px;border-radius:4px;background:var(--bg3)}.bdots i.on{background:var(--bc)}
+.bnx{font-size:12.5px;color:var(--mute);line-height:1.35;min-height:34px;display:flex;align-items:center}
+.evob{width:100%;background:var(--bc);color:#fff;font-weight:800;border-radius:10px;padding:8px 4px;font-size:13.5px}
+.br.add{border:2px dashed var(--line);justify-content:center;color:var(--mute);min-height:200px}.br.add::before{display:none}
+.br.add span{font-size:34px;line-height:1}.br.add b{color:var(--ink)}.br.add small{font-size:12px}
+.evlist{display:flex;flex-direction:column;gap:6px}
+.evst{display:flex;align-items:center;gap:10px;background:var(--bg3);border-radius:12px;padding:10px 12px;text-align:left}
+.evst i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px;background:var(--bg2);border:2px solid var(--line)}
+.evst.on i{background:var(--ok);border-color:var(--ok);color:#fff}.evst span{flex:1;font-weight:700}.evst em{font-style:normal;font-size:12px;color:var(--mute)}
+.evo .evof{display:flex;align-items:center;justify-content:center;gap:12px;font-size:52px;margin:6px 0}
+.evo .old{opacity:.5;filter:grayscale(1);animation:fade .9s ease forwards}.evo .arr{font-size:26px;color:var(--mute)}
+.evo .new{animation:pop .8s ease .3s both;filter:drop-shadow(0 0 14px rgba(255,183,3,.8))}
+@keyframes fade{to{opacity:.25;transform:scale(.8)}}
 @media(min-width:900px){
   .wk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -412,6 +447,7 @@ function xpInfo(){
   for(const k in S.pomo)xp+=25*((S.pomo[k]||{}).n||0);
   live().forEach(x=>{if(x.done)xp+=5});
   EXAMS.forEach(ex=>{const A=hubState(ex).ans||{};for(const i in A)xp+=A[i].ok?3:2});
+  xp+=evoXP();
   let lv=1,need=100,base=0;while(xp>=base+need){base+=need;lv++;need=100+lv*50}
   return {xp,lv,cur:xp-base,need};
 }
@@ -487,6 +523,54 @@ function pomoTick(){
 /* 앱을 꺼둔 사이에 끝난 집중 시간도 세어 줘요 */
 setInterval(pomoTick,1000);
 
+/* ---------- 🧬 입사 진화 트리: 공통 줄기 → 회사별 갈래 ---------- */
+const TRUNK=[
+ {ico:'🥚',name:'취준생 알',need:''},
+ {ico:'🐣',name:'자격증 새싹',need:'위험물산업기사 필기 합격'},
+ {ico:'🐥',name:'위험물 기사님',need:'위험물산업기사 실기 합격 (자격증 취득)'}
+];
+const BR_DEF=[
+ {id:'soil',name:'S-OIL',col:'#f2a900',forms:['🫧 기름방울','🛢️ 드럼통 꼬마','🔥 정제 파이터','⚗️ 크래킹 나이트','🏭 플랜트 드래곤','👑 S-OIL 입사!'],steps:['오픽 IM2 이상','직무 경험·자소서 완성','서류 합격','인적성 검사 합격','면접 합격']},
+ {id:'samsung',name:'삼성',col:'#1f4fd6',forms:['🔹 실리콘 조각','💾 메모리 꼬마','📡 시그널 러너','🛰️ 갤럭시 나이트','💠 블루 프로세서','👑 삼성 입사!'],steps:['오픽 IM2 이상','직무 경험·자소서 완성','서류 합격','GSAT 합격','면접 합격']},
+ {id:'hynix',name:'SK하이닉스',col:'#e8382f',forms:['🔸 웨이퍼 씨앗','🔬 클린룸 꼬마','⚡ 나노 파이터','🧠 HBM 위저드','💎 칩 드래곤','👑 하이닉스 입사!'],steps:['오픽 IM2 이상','직무 경험·자소서 완성','서류 합격','SKCT 합격','면접 합격']},
+ {id:'kia',name:'기아',col:'#111827',forms:['🔩 꼬마 볼트','🛞 바퀴 꼬마','🚗 로드 러너','🏎️ 터보 나이트','🚀 EV 드래곤','👑 기아 입사!'],steps:['오픽 IM2 이상','직무 경험·자소서 완성','서류 합격','인적성 검사 합격','면접 합격']}
+];
+S.evoT=S.evoT||{};S.evoBr=S.evoBr||{};
+BR_DEF.forEach(d=>{if(!S.evoBr[d.id])S.evoBr[d.id]=Object.assign({on:true,done:{},u:0},JSON.parse(JSON.stringify(d)))});
+const trunkLv=()=>{let n=0;for(let i=1;i<TRUNK.length;i++){if((S.evoT['t'+i]||{}).v)n=i;else break}return n};
+const brs=()=>Object.values(S.evoBr).filter(b=>!b.del);
+const brLv=b=>{let n=0;for(let i=0;i<b.steps.length;i++){if(b.done[i])n=i+1;else break}return n};
+const brForm=b=>{const f=b.forms||[];const lv=brLv(b);return f[Math.min(lv,f.length-1)]||((lv>=b.steps.length?'👑 ':'⭐ ')+b.name+' '+lv+'단계')};
+const splitF=f=>{const m=String(f).match(/^(\S+)\s+(.*)$/);return m?[m[1],m[2]]:['⭐',f]};
+function evoXP(){let x=trunkLv()*100;brs().forEach(b=>{x+=Object.values(b.done||{}).filter(Boolean).length*100});return x}
+function bestBr(){let best=null;brs().filter(b=>b.on).forEach(b=>{if(!best||brLv(b)>brLv(best))best=b});return best}
+function evolveFx(from,to,sub){
+  const [fi]=splitF(from),[ti,tn]=splitF(to);
+  layer.innerHTML=`<div class="ov" data-close="1"><div class="modal lvup evo"><div class="evof"><span class="old">${fi}</span><span class="arr">➜</span><span class="new">${ti}</span></div><h4>진화했어요!</h4><p><b>${esc(tn)}</b>${sub?'<br>'+sub:''}</p><div class="btns" style="justify-content:center"><button class="btn pri" data-close="1">가즈아!</button></div></div></div>`;
+  try{navigator.vibrate&&navigator.vibrate([60,40,60,40,160])}catch(e){}beep&&beep(2);
+}
+function brModal(id){
+  const b=id?S.evoBr[id]:{name:'',col:'#7b5cff',forms:[],steps:['오픽 IM2 이상','서류 합격','인적성 검사 합격','면접 합격'],done:{}};
+  layer.innerHTML=`<div class="ov" data-close="1"><div class="modal"><h4>${id?esc(b.name)+' 진화 갈래':'새 회사 갈래 만들기'}</h4>
+  ${id?`<div class="evlist">${b.steps.map((s,i)=>`<button class="evst ${b.done[i]?'on':''}" data-evst="${id}|${i}"><i>${b.done[i]?'✓':i+1}</i><span>${esc(s)}</span><em>${esc(splitF(b.forms[i+1]||'')[1]||'')}</em></button>`).join('')}</div><p style="color:var(--mute);font-size:13px;margin:8px 0 0">조건을 순서대로 달성하면 한 단계씩 진화해요.</p>`:''}
+  <label>회사 이름</label><input id="bn" value="${esc(b.name)}" placeholder="예) 현대오일뱅크, LG화학" autocomplete="off">
+  <label>진화 조건 (한 줄에 하나, 순서대로)</label><textarea id="bs" class="memo" style="min-height:130px">${esc(b.steps.join('\n'))}</textarea>
+  <div class="btns"><button class="btn pri" data-m="brsave" data-id="${id||''}">저장</button>${id?`<button class="btn" data-m="brtog" data-id="${id}">${b.on?'갈래 쉬기':'다시 선택'}</button><button class="btn bad" data-m="brdel" data-id="${id}">삭제</button>`:''}<button class="btn" data-close="1">닫기</button></div></div></div>`;
+}
+function evoV(){
+  const tl=trunkLv(),B=brs().sort((a,b)=>(b.on-a.on)||brLv(b)-brLv(a));
+  const trunk=TRUNK.map((t,i)=>`<div class="tn ${i<=tl?'on':''} ${i===tl?'cur':''}"><button class="tb" ${i>0?`data-evt="${i}"`:''} ${i>0&&i>tl+1?'disabled':''}><span>${t.ico}</span></button><b>${t.name}</b>${t.need?`<small>${esc(t.need)}</small>`:'<small>시작!</small>'}</div>`).join('<div class="tl"></div>');
+  return `<h3>🧬 입사 진화 트리 <small>회사를 골라 키워요</small></h3>
+  <div class="card evo-t"><div class="trunk">${trunk}</div>
+  <div class="fork"><span>${tl<TRUNK.length-1?'⬇ 자격증을 따면 회사별로 진화해요 (미리 키워도 OK)':'⬇ 진화 갈래 선택!'}</span></div>
+  <div class="brs">${B.map(b=>{const lv=brLv(b),n=b.steps.length,[fi,fn]=splitF(brForm(b)),nx=b.steps[lv];
+    return `<div class="br ${b.on?'':'off'} ${lv>=n?'max':''}" style="--bc:${b.col||'#7b5cff'}"><button class="brh" data-br="${b.id}"><span class="bco">${esc(b.name)}</span><span class="blv">${lv>=n?'MAX':'Lv.'+lv+'/'+n}</span></button>
+    <button class="bfi" data-br="${b.id}"><span class="${lv?'':'egg'}">${fi}</span></button><b class="bfn">${esc(fn)}</b>
+    <div class="bdots">${b.steps.map((_,i)=>`<i class="${b.done[i]?'on':''}"></i>`).join('')}</div>
+    ${!b.on?`<button class="sbtn" data-m="brtog" data-id="${b.id}">이 갈래 선택</button>`:lv>=n?'<div class="bnx">🎉 최종 진화 완료!</div>':`<div class="bnx">다음: ${esc(nx)}</div><button class="evob" data-evst="${b.id}|${lv}">✓ 달성 · 진화!</button>`}</div>`}).join('')}
+  <button class="br add" data-m="brnew"><span>＋</span><b>회사 추가</b><small>현대오일뱅크, LG화학…</small></button></div></div>`;
+}
+
 function questV(){
   const td=TODAY(),X=xpInfo(),G=goals(),A=hubState(WMH).ans||{},solved=Object.keys(A).length;
   const clearDays=Object.keys(S.q).filter(allDone).length,clearStk=streak(allDone);
@@ -503,7 +587,8 @@ function questV(){
   <div class="chips"><span>🔥 퀘스트 연속 <b>${clearStk}일</b></span><span>🍅 포모도로 <b>${pDays}일</b></span><span>📝 푼 기출 <b>${solved}</b></span></div>
 
   <h3>⚔️ 보스 레이드</h3>
-  <div class="bosses">${boss(G.g1,'1차 보스',solved/WMH_TOT*100,`기출 ${solved}/${WMH_TOT} 처치 · ${Math.round(solved/WMH_TOT*100)}%`,'g1')}${boss(G.g2,'최종 보스',null,'','g2')}</div>
+  <div class="bosses">${boss(G.g1,'1차 보스',solved/WMH_TOT*100,`기출 ${solved}/${WMH_TOT} 처치 · ${Math.round(solved/WMH_TOT*100)}%`,'g1')}${(()=>{const b=bestBr();return boss(G.g2,'최종 보스',b?brLv(b)/b.steps.length*100:null,b?`최고 진화 ${brForm(b)} · ${esc(b.name)}`:'','g2')})()}</div>
+  ${evoV()}
 
   <h3>📜 일일 퀘스트 <small>${clearDays}일 올클리어</small></h3>
   <div class="card qs">${QUESTS.map(q=>{const v=qv(td,q.id),d=v>=q.goal,pr=Math.min(100,v/q.goal*100);
@@ -603,6 +688,26 @@ document.addEventListener('click',e=>{
     if(o==='skip'){if(P.mode==='focus'){P.mode='break';P.left=BREAK;P.run=false;saveP()}else{P.mode='focus';P.left=FOCUS;P.run=false;saveP()}}render();return}
   if(D.goaled){const g=goals()[D.goaled];modal(`<h4>${D.goaled==='g1'?'1차 보스 (목표)':'최종 보스 (목표)'}</h4><label>목표</label><input id="gn" value="${esc(g.name)}" autocomplete="off"><label>목표 날짜</label><input id="gd" type="date" value="${g.date}"><div class="btns"><button class="btn pri" data-m="goalsave" data-id="${D.goaled}">저장</button><button class="btn" data-close="1">취소</button></div>`);return}
   if(D.m==='goalsave'){const n=document.getElementById('gn').value.trim(),d=document.getElementById('gd').value;if(!n||!d)return toast('목표와 날짜를 넣어 주세요');S.goals[D.id]={name:n,date:d,u:Date.now()};save();close();render();return}
+  if(D.evt){const i=+D.evt,tl=trunkLv();
+    if(i===tl+1){S.evoT['t'+i]={v:true,u:Date.now()};save();render();evolveFx(TRUNK[i-1].ico+' '+TRUNK[i-1].name,TRUNK[i].ico+' '+TRUNK[i].name,esc(TRUNK[i].need)+' 달성 · +100 XP')}
+    else if(i<=tl){for(let j=i;j<TRUNK.length;j++)S.evoT['t'+j]={v:false,u:Date.now()};save();render();toast('진화를 되돌렸어요')}
+    return}
+  if(D.evst){const [id,si]=D.evst.split('|'),i=+si,b=S.evoBr[id],lv=brLv(b),inModal=!!b.closest;
+    const fromModal=!!e.target.closest('.modal');
+    if(b.done[i]){b.done=Object.assign({},b.done);for(let j=i;j<b.steps.length;j++)delete b.done[j];b.u=Date.now();save();render();if(fromModal)brModal(id);toast('진화를 되돌렸어요');return}
+    if(i>lv){toast('앞 조건부터 순서대로 달성해요');return}
+    const from=brForm(b);b.done=Object.assign({},b.done,{[i]:true});b.on=true;b.u=Date.now();save();render();
+    evolveFx(from,brForm(b),`${esc(b.name)} · ${esc(b.steps[i])} 달성 · +100 XP`);return}
+  if(D.br){brModal(D.br);return}
+  if(D.m==='brnew'){brModal(null);return}
+  if(D.m==='brsave'){const n=document.getElementById('bn').value.trim(),st=document.getElementById('bs').value.split('\n').map(x=>x.trim()).filter(Boolean);
+    if(!n||!st.length)return toast('회사 이름과 조건을 넣어 주세요');
+    if(D.id){const b=S.evoBr[D.id];if(b.steps.join('\n')!==st.join('\n')){const keep={};st.forEach((x,i)=>{if(b.done[i]&&b.steps[i]===x)keep[i]=true});b.done=keep}Object.assign(b,{name:n,steps:st,u:Date.now()})}
+    else{const id=uid(),ICO=['🌱','🌿','🌳','🔥','⚡','🐉'];const forms=['🥚 '+n+' 알'].concat(st.map((_,i)=>i===st.length-1?'👑 '+n+' 입사!':ICO[Math.min(i,ICO.length-1)]+' '+n+' '+(i+1)+'단계'));
+      S.evoBr[id]={id,name:n,col:['#7b5cff','#0ea5a4','#e0548b','#f97316'][Object.keys(S.evoBr).length%4],forms,steps:st,done:{},on:true,u:Date.now()}}
+    save();close();render();return}
+  if(D.m==='brtog'){const b=S.evoBr[D.id];b.on=!b.on;b.u=Date.now();save();close();render();toast(b.on?b.name+' 갈래를 골랐어요':b.name+' 갈래는 잠시 쉬어요');return}
+  if(D.m==='brdel'){const b=S.evoBr[D.id];b.del=true;b.u=Date.now();save();close();render();toast('삭제했어요');return}
   const a=D.a;
   if(a==='gotoday'){cur=TODAY();mon=cur.slice(0,7);render();return}
   if(a==='ddnew'){ddModal(null);return}
@@ -638,7 +743,7 @@ function rpc(fn,body,keepalive){
 function merge(a,b){
   if(!b)return a;if(!a)return b;
   const n=Object.assign({},a);
-  ['items','dd','memo','q','pomo','goals'].forEach(f=>{const A=a[f]||{},B=b[f]||{},o=Object.assign({},A);for(const k in B)if(!o[k]||(B[k].u||0)>(o[k].u||0))o[k]=B[k];n[f]=o});
+  ['items','dd','memo','q','pomo','goals','evoT','evoBr'].forEach(f=>{const A=a[f]||{},B=b[f]||{},o=Object.assign({},A);for(const k in B)if(!o[k]||(B[k].u||0)>(o[k].u||0))o[k]=B[k];n[f]=o});
   if((b.goalU||0)>(a.goalU||0)){n.goal=b.goal;n.goalU=b.goalU}
   n.ts=Math.max(a.ts||0,b.ts||0);n.theme=a.theme;
   return n;
