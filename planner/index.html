@@ -195,6 +195,11 @@ nav.tab button svg{width:25px;height:25px}nav.tab button.on{color:var(--blue);fo
 @keyframes pop{0%{transform:scale(.2) rotate(-30deg);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1)}}
 #pfloat{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:7;background:var(--bad);color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:8px 14px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 #pfloat b{font-variant-numeric:tabular-nums;margin-left:4px}
+.iosb{display:block;margin:12px auto 0;font-size:13.5px;font-weight:700;color:var(--blue);background:var(--blue2);border-radius:12px;padding:9px 14px;text-align:center;max-width:100%}
+.iosb.on{color:var(--ok);background:var(--okbg)}
+.guide p{color:var(--mute);margin:0 0 8px;font-size:14.5px}.guide ol{margin:6px 0 12px;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.guide small{color:var(--mute)}.guide .nm{background:var(--bg3);border-radius:6px;padding:1px 6px;user-select:all;-webkit-user-select:all}
+.guide .nt{font-size:13px;background:var(--bg3);border-radius:12px;padding:10px 12px;line-height:1.6}
 @media(min-width:900px){
   .wk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -420,8 +425,23 @@ function stages(){
     const tot=180,rate=n?Math.round(ok/n*100):0,star=n>=tot?(rate>=80?3:rate>=60?2:1):0;
     const st={y,lv:i+1,n,ok,tot,rate,star,open:open||n>0};if(star<2)open=false;return st});
 }
-function celebrate(h,p){
-  layer.innerHTML=`<div class="ov c" data-close="1"><div class="modal lvup"><div class="burst">✨</div><h4>${h}</h4><p>${p||''}</p><div class="btns" style="justify-content:center"><button class="btn pri" data-close="1">좋아!</button></div></div></div>`;
+/* 📱 아이폰: 앱이 꺼져도 울리도록 단축어로 시계 앱 타이머를 맞춰요 */
+const SC_NAME='플래너타이머';
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function clockAlarm(sec){if(!P.ios||sec<1)return;location.href='shortcuts://run-shortcut?name='+encodeURIComponent(SC_NAME)+'&input=text&text='+Math.round(sec)}
+function iosGuide(){
+  layer.innerHTML=`<div class="ov" data-close="1"><div class="modal guide"><h4>📱 앱 꺼져도 알람 울리기</h4>
+  <p>아이폰 <b>단축어</b>로 <b>시계 앱 타이머</b>를 같이 맞춰요. 처음 한 번만 만들면 돼요.</p>
+  <ol><li><b>단축어</b> 앱을 열고 오른쪽 위 <b>＋</b>를 눌러요.</li>
+  <li>맨 위 이름을 눌러 <b class="nm">${SC_NAME}</b>(으)로 바꿔요. <small>띄어쓰기 없이 똑같이!</small></li>
+  <li><b>동작 추가</b> → 검색창에 <b>타이머 시작</b>을 쳐서 넣어요. <small>(시계 앱 동작)</small></li>
+  <li>동작 안의 파란 <b>시간</b> 칸을 눌러 <b>단축어 입력</b>을 고르고, 단위를 <b>초</b>로 바꿔요.</li>
+  <li><b>완료</b>를 누르면 끝! 아래 <b>5초 테스트</b>로 시계 앱이 울리는지 확인해요.</li></ol>
+  <p class="nt">처음엔 “단축어를 열까요?” 같은 허락 창이 떠요 → <b>허용</b>/<b>열기</b>.<br>타이머가 맞춰지면 단축어 앱이 보여요. 화면 아래를 쓸어올려 플래너로 돌아오면 돼요.<br>앱에서 일시정지·처음부터를 눌러도 시계 타이머는 안 멈춰요. 그럴 땐 시계 앱에서 꺼 주세요.</p>
+  <div class="btns">${P.ios?`<button class="btn" data-ios="test">5초 테스트</button><button class="btn bad" data-ios="off">알람 연동 끄기</button>`:`<button class="btn pri" data-ios="on">다 만들었어요, 켜기</button><button class="btn" data-ios="test">5초 테스트</button>`}<button class="btn" data-close="1">닫기</button></div></div></div>`;
+}
+function celebrate(h,p,extra){
+  layer.innerHTML=`<div class="ov c" data-close="1"><div class="modal lvup"><div class="burst">✨</div><h4>${h}</h4><p>${p||''}</p><div class="btns" style="justify-content:center">${extra||''}<button class="btn ${extra?'':'pri'}" data-close="1">좋아!</button></div></div></div>`;
   try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}
 }
 let lastLv=+(localStorage.getItem('wmh-planner-lv')||0);
@@ -449,7 +469,7 @@ function pomoFinish(silent){
     if(P.tag==='opic'&&k===TODAY()){const q=S.q[k]=Object.assign({},S.q[k]||{});q.opic=(q.opic||0)+50;q.u=Date.now()}
     save();
     P.mode='break';P.left=BREAK;P.run=true;P.end=Date.now()+BREAK*1000;saveP();
-    if(!silent){beep(3);notify('🍅 집중 50분 끝!','10분 쉬어요. +25 XP');celebrate('🍅 포모도로 완료!',`오늘 ${pomoN(k)}번째 · +25 XP<br>이제 10분 쉬어요`)}
+    if(!silent){beep(3);notify('🍅 집중 50분 끝!','10분 쉬어요. +25 XP');celebrate('🍅 포모도로 완료!',`오늘 ${pomoN(k)}번째 · +25 XP<br>이제 10분 쉬어요`,P.ios?'<button class="btn pri" data-ios="alarm">⏰ 휴식 10분 알람</button>':'')}
   }else{
     P.mode='focus';P.left=FOCUS;P.run=false;saveP();
     if(!silent){beep(2);notify('☕ 쉬는 시간 끝','다시 50분 집중해 볼까요?');toast('쉬는 시간 끝! 다시 집중해요')}
@@ -501,6 +521,7 @@ function questV(){
     <div class="pring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--bg3)" stroke-width="12"/><circle id="pc" data-len="${L}" cx="100" cy="100" r="${R}" fill="none" stroke="${P.mode==='focus'?'var(--bad)':'var(--ok)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(s/tot)}"/></svg>
       <div><small>${P.mode==='focus'?'🍅 집중':'☕ 휴식'}</small><b id="pt">${mmss(s)}</b></div></div>
     <div class="btns" style="justify-content:center">${P.run?`<button class="btn" data-po="pause">일시정지</button>`:`<button class="btn pri" data-po="start">${s<tot?'계속':'시작'}</button>`}<button class="btn" data-po="skip">${P.mode==='focus'?'건너뛰기':'휴식 끝내기'}</button><button class="btn" data-po="reset">처음부터</button></div>
+    <button class="iosb ${P.ios?'on':''}" data-ios="${P.ios&&P.run?'alarm':'guide'}">${P.ios?(P.run?'⏰ 시계 앱 알람 다시 맞추기':'📱 앱 꺼져도 알람 켜짐 ✓ · 시작하면 시계 타이머도 맞춰져요'):'📱 앱을 꺼도 알람 울리게 하기'+(isIOS?'':' (아이폰)')}</button>
     <div class="tom">${tq?'🍅'.repeat(Math.min(tq,12))+(tq>12?' +'+(tq-12):''):'<span>오늘 첫 포모도로를 시작해요</span>'}</div>
     <div class="pst"><div><b>${tq}</b><small>오늘</small></div><div><b>${pDays}일</b><small>포모도로 한 날</small></div><div><b>${pStk}일</b><small>연속</small></div><div><b>${pTot}회</b><small>총 ${Math.round(pTot*50/60)}시간</small></div></div>
   </div>
@@ -572,7 +593,13 @@ document.addEventListener('click',e=>{
   if(D.water){const v=+D.water,c=qv(TODAY(),'water');setQ('water',c===v?v-250:v);render();return}
   if(D.qd){const [id,n]=D.qd.split('|');const q=QUESTS.find(x=>x.id===id),c=qv(TODAY(),id);setQ(id,+n===q.goal&&id==='run'?Math.max(c,q.goal):c+(+n));render();return}
   if(D.ptag){P.tag=D.ptag;saveP();render();return}
-  if(D.po){const o=D.po;if(o==='start')pomoStart();if(o==='pause')pomoPause();if(o==='reset')pomoReset();
+  if(D.ios){const o=D.ios;
+    if(o==='guide'){iosGuide();return}
+    if(o==='on'){P.ios=true;saveP();close();render();toast('알람 연동을 켰어요');return}
+    if(o==='off'){P.ios=false;saveP();close();render();return}
+    if(o==='test'){const k=P.ios;P.ios=true;clockAlarm(5);P.ios=k;return}
+    if(o==='alarm'){close();clockAlarm(pLeft());return}}
+  if(D.po){const o=D.po;if(o==='start'){pomoStart();render();clockAlarm(pLeft());return}if(o==='pause')pomoPause();if(o==='reset')pomoReset();
     if(o==='skip'){if(P.mode==='focus'){P.mode='break';P.left=BREAK;P.run=false;saveP()}else{P.mode='focus';P.left=FOCUS;P.run=false;saveP()}}render();return}
   if(D.goaled){const g=goals()[D.goaled];modal(`<h4>${D.goaled==='g1'?'1차 보스 (목표)':'최종 보스 (목표)'}</h4><label>목표</label><input id="gn" value="${esc(g.name)}" autocomplete="off"><label>목표 날짜</label><input id="gd" type="date" value="${g.date}"><div class="btns"><button class="btn pri" data-m="goalsave" data-id="${D.goaled}">저장</button><button class="btn" data-close="1">취소</button></div>`);return}
   if(D.m==='goalsave'){const n=document.getElementById('gn').value.trim(),d=document.getElementById('gd').value;if(!n||!d)return toast('목표와 날짜를 넣어 주세요');S.goals[D.id]={name:n,date:d,u:Date.now()};save();close();render();return}
