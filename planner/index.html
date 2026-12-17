@@ -128,7 +128,7 @@ textarea.memo{width:100%;min-height:96px;resize:vertical;background:var(--bg2);b
 .sycode{font:800 19px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.06em;background:var(--bg3);border-radius:12px;padding:12px;text-align:center;user-select:all;-webkit-user-select:all;margin-top:8px}
 /* 탭바 */
 nav.tab{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg2);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav.tab .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.tab .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 nav.tab button{padding:9px 0 12px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mute);font-size:13px}
 nav.tab button svg{width:25px;height:25px}nav.tab button.on{color:var(--blue);font-weight:800}
 /* 모달 */
@@ -141,6 +141,60 @@ nav.tab button svg{width:25px;height:25px}nav.tab button.on{color:var(--blue);fo
 .modal input,.modal select{width:100%;background:var(--bg3);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px}
 .modal .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap}
+
+/* 🎮 퀘스트 */
+.player{margin-top:14px;border-radius:22px;padding:18px;color:#fff;display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,#7b5cff,#3f97ff);box-shadow:0 10px 30px rgba(80,90,255,.25)}
+.player .av{flex:none;width:78px;height:78px;border-radius:22px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:14px;line-height:1}
+.player .av b{font-size:32px;line-height:1.05}
+.player .pn{font-size:19px;font-weight:800;margin-bottom:8px}
+.xpb{height:12px;background:rgba(255,255,255,.25);border-radius:9px;overflow:hidden}.xpb i{display:block;height:100%;background:linear-gradient(90deg,#ffe066,#ffb703);border-radius:9px;transition:width .5s}
+.player small{display:block;margin-top:6px;font-size:13px;opacity:.95}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.chips span{background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13.5px}.chips b{color:var(--blue)}
+.bosses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.boss{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.boss .bh{display:flex;align-items:center;justify-content:space-between}.boss .bl{font-size:12px;font-weight:800;color:#fff;background:var(--bad);border-radius:6px;padding:1px 8px}
+.boss:last-child .bl{background:#7b5cff}
+.boss .bn{font-weight:800;font-size:16px;line-height:1.35;margin-top:4px}
+.boss .bd b{font-size:24px;font-weight:800;color:var(--bad);margin-right:6px}.boss:last-child .bd b{color:#7b5cff}.boss .bd small{color:var(--mute);font-size:12.5px}
+.hp{height:8px;background:var(--bg3);border-radius:9px;overflow:hidden;margin-top:6px}.hp i{display:block;height:100%;background:linear-gradient(90deg,#ff7a59,#ff3d6e);border-radius:9px}
+.hps{color:var(--mute);font-size:12.5px}
+.qs{display:flex;flex-direction:column;gap:16px}
+.qrow .qh{display:flex;align-items:center;gap:8px}.qrow .qi{font-size:22px}.qrow .qh b{flex:1;font-size:16px}
+.qrow .qv{font-size:14px;font-weight:800;color:var(--mute);font-variant-numeric:tabular-nums}
+.qrow.done .qv{color:var(--ok)}
+.qbar{height:10px;background:var(--bg3);border-radius:9px;overflow:hidden;margin:8px 0}.qbar i{display:block;height:100%;background:var(--blue);border-radius:9px;transition:width .3s}
+.qrow.done .qbar i{background:var(--ok)}
+.cups{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.cup{height:40px;border-radius:10px;background:var(--bg3);font-size:18px;color:var(--mute)}.cup.on{background:var(--blue2)}
+.stp{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.hintx{font-size:12.5px;color:var(--mute)}
+.qst{display:block;color:var(--mute);font-size:12.5px;margin-top:6px}
+.allclr{text-align:center;font-weight:800;color:var(--ok);background:var(--okbg);border-radius:12px;padding:10px}
+.pomo .ptags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.pring{position:relative;width:min(240px,70vw);aspect-ratio:1;margin:14px auto 6px}
+.pring svg{width:100%;height:100%;transform:rotate(-90deg)}#pc{transition:stroke-dashoffset 1s linear}
+.pring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pring small{font-weight:800;color:var(--mute)}.pring b{font-size:clamp(40px,12vw,52px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.pomo.break .pring b{color:var(--ok)}
+.tom{text-align:center;font-size:22px;margin-top:12px;letter-spacing:2px;min-height:30px}.tom span{font-size:14px;color:var(--mute);letter-spacing:0}
+.pst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.pst div{background:var(--bg3);border-radius:12px;padding:10px 4px;text-align:center}.pst b{display:block;font-size:18px;font-weight:800}.pst small{font-size:12px;color:var(--mute)}
+.dun{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:600px){.dun{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.stg{background:var(--bg2);border:2px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:3px;position:relative}
+.stg.clr{border-color:#ffb703}
+.stg.lock{opacity:.5;filter:grayscale(1)}
+.stg .sl{font-size:12px;font-weight:800;color:var(--blue);letter-spacing:.06em}
+.stg .sy{font-size:22px;font-weight:800}
+.stars i{font-style:normal;font-size:20px;color:var(--bg3);-webkit-text-stroke:1px var(--line)}.stars i.on{color:#ffb703;-webkit-text-stroke:0}
+.stg small{color:var(--mute);font-size:12.5px}
+.stg .hp i{background:linear-gradient(90deg,#4b9dff,#7b5cff)}
+.go2{margin-top:8px;text-align:center;background:var(--blue);color:#fff;font-weight:800;border-radius:10px;padding:8px;text-decoration:none;font-size:14px}
+.rule{color:var(--mute);font-size:13px;line-height:1.6;margin-top:12px}
+.lvup{text-align:center}.lvup h4{font-size:24px}.lvup p{color:var(--mute);margin:0 0 6px}
+.burst{font-size:54px;animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(.2) rotate(-30deg);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+#pfloat{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:7;background:var(--bad);color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:8px 14px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#pfloat b{font-variant-numeric:tabular-nums;margin-left:4px}
 @media(min-width:900px){
   .wk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -149,6 +203,7 @@ nav.tab button svg{width:25px;height:25px}nav.tab button.on{color:var(--blue);fo
 <body>
 <div id="app"></div>
 <div id="layer"></div>
+<button id="pfloat" hidden data-tab="quest"></button>
 <script src="../hub/config.js"></script>
 <script>
 (function(){
@@ -206,6 +261,7 @@ function itemRow(it,opt){
 function ddays(){
   const out=Object.values(S.dd).filter(x=>!x.del).map(x=>({id:x.id,name:x.name,date:x.date,own:1}));
   EXAMS.forEach(ex=>{const e=hubState(ex).exam;if(e&&!out.some(o=>o.date===e&&o.name.includes(ex.name.slice(0,3))))out.push({name:ex.name+' 필기',date:e,hub:ex.id})});
+  const G=goals();[['g1',G.g1],['g2',G.g2]].forEach(([id,g])=>{if(!out.some(o=>o.date===g.date))out.push({name:g.name,date:g.date,goal:id})});
   return out.filter(x=>diffDays(TODAY(),x.date)>=-1).sort((a,b)=>a.date<b.date?-1:1);
 }
 
@@ -217,6 +273,7 @@ const IC={
  day:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
  week:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2"/></svg>',
  month:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M7 14h.01M12 14h.01M17 14h.01M7 17h.01M12 17h.01"/></svg>',
+ quest:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="12" rx="5"/><path d="M7 11v4M5 13h4"/><circle cx="15.5" cy="12" r="1" fill="currentColor"/><circle cx="18" cy="14.5" r="1" fill="currentColor"/></svg>',
  study:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11h5"/></svg>',
  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'
 };
@@ -227,7 +284,7 @@ function header(title,nav){
   <div class="ttl">${title}</div>${nav?`<button class="ib" data-nav="1" aria-label="다음">${IC.r}</button>`:'<span style="width:44px"></span>'}</div></header>`;
 }
 function tabbar(){
-  const t=[['day','오늘'],['week','주간'],['month','월간'],['study','공부']];
+  const t=[['day','오늘'],['quest','퀘스트'],['week','주간'],['month','월간'],['study','공부']];
   return `<nav class="tab"><div class="in">${t.map(([k,l])=>`<button class="${view===k?'on':''}" data-tab="${k}">${IC[k]}${l}</button>`).join('')}</div></nav>`;
 }
 function addBox(dateK){
@@ -247,9 +304,9 @@ function dayV(){
   const sec7=[...Array(7)].map((_,i)=>addD(k,i-6));
   const mx=Math.max(3600,...sec7.map(d=>studySec(d)));
   return header(`${isT?'오늘 · ':''}${fmtD(k)}`,1)+`<main class="wrap">
-  <div class="ddrow">${dds.map(x=>{const n=diffDays(TODAY(),x.date);return `<button class="dd ${n<=7?'hot':''}" ${x.own?`data-dde="${x.id}"`:`data-ddh="${x.hub}"`}><b>${ddTxt(n)}</b><small>${esc(x.name)}</small></button>`}).join('')}<button class="dd add" data-a="ddnew">+ D-day</button></div>
+  <div class="ddrow">${dds.map(x=>{const n=diffDays(TODAY(),x.date);return `<button class="dd ${n<=7?'hot':''}" ${x.own?`data-dde="${x.id}"`:x.goal?`data-goaled="${x.goal}"`:`data-ddh="${x.hub}"`}><b>${ddTxt(n)}</b><small>${esc(x.name)}</small></button>`}).join('')}<button class="dd add" data-a="ddnew">+ D-day</button></div>
   <section class="hero"><div class="ring">${ring(p)}<b>${Math.round(p*100)}%</b></div><div><h2>${msg}</h2><p>${done}/${its.length} 완료</p>
-  <div class="hstat"><span>📘 공부 ${hrs(sec)}</span><span>✅ 공부 ${study.filter(x=>x.done).length}/${study.length}</span><span>🌿 일상 ${life.filter(x=>x.done).length}/${life.length}</span></div></div></section>
+  <div class="hstat"><span>📘 공부 ${hrs(sec)}</span><span>✅ 공부 ${study.filter(x=>x.done).length}/${study.length}</span><span>🌿 일상 ${life.filter(x=>x.done).length}/${life.length}</span><span data-tab="quest" style="cursor:pointer">🎮 퀘스트 ${QUESTS.filter(q=>qDone(k,q)).length}/3</span></div></div></section>
   ${isT?'':`<div style="text-align:center;margin-top:12px"><button class="todayb" data-a="gotoday">오늘로 돌아가기</button></div>`}
   <h3>할 일 추가</h3>${addBox(k)}
   ${late.length?`<h3>밀린 할 일</h3><div class="card late"><div class="lh"><b>${late.length}개가 지나갔어요</b><button class="sbtn" data-a="pullall">모두 오늘로</button></div><div class="list">${late.map(x=>itemRow(x,{showDate:1,noTime:1})).join('')}</div></div>`:''}
@@ -318,12 +375,154 @@ function studyV(){
   </div></main>`;
 }
 
+/* =====================================================================
+   🎮 퀘스트: 레벨·XP, 목표(보스), 일일 퀘스트, 포모도로, 기출 던전
+   ===================================================================== */
+const WMH=EXAMS[0];
+const QUESTS=[
+ {id:'water',ico:'💧',name:'물 2리터 마시기',goal:2000,unit:'ml',fmt:v=>(v/1000).toFixed(v%1000?2:0).replace(/0$/,'')+'L'},
+ {id:'run',ico:'🏃',name:'런닝 5km 뛰기',goal:5,unit:'km',fmt:v=>v+'km'},
+ {id:'opic',ico:'🗣️',name:'영어 오픽 1시간',goal:60,unit:'분',fmt:v=>v+'분'}
+];
+const FOCUS=50*60,BREAK=10*60;
+S.q=S.q||{};S.pomo=S.pomo||{};S.goals=S.goals||{};
+function goals(){
+  const hubEx=hubState(WMH).exam;
+  const g1=Object.assign({name:'위험물산업기사 필기 합격',date:hubEx||'2027-02-28'},S.goals.g1||{});
+  const g2=Object.assign({name:'입사하기',date:'2027-12-31'},S.goals.g2||{});
+  return {g1,g2};
+}
+const qv=(k,id)=>((S.q[k]||{})[id])||0;
+const qDone=(k,q)=>qv(k,q.id)>=q.goal;
+const allDone=k=>QUESTS.every(q=>qDone(k,q));
+function setQ(id,v){const k=TODAY(),r=S.q[k]=Object.assign({},S.q[k]||{});const was=allDone(k);r[id]=Math.max(0,v);r.u=Date.now();save();
+  if(!was&&allDone(k))celebrate('🎉 일일 퀘스트 올 클리어!','보너스 +50 XP');}
+/* 연속 일수: 오늘 아직 안 했으면 어제부터 셈 */
+function streak(test){let k=TODAY(),n=0;if(!test(k))k=addD(k,-1);while(test(k)){n++;k=addD(k,-1)}return n}
+const pomoN=k=>(S.pomo[k]||{}).n||0;
+/* XP: 기록에서 매번 다시 계산 (기기끼리 맞춰도 어긋나지 않음) */
+function xpInfo(){
+  let xp=0;
+  for(const k in S.q){QUESTS.forEach(q=>{if(qDone(k,q))xp+=30});if(allDone(k))xp+=50}
+  for(const k in S.pomo)xp+=25*((S.pomo[k]||{}).n||0);
+  live().forEach(x=>{if(x.done)xp+=5});
+  EXAMS.forEach(ex=>{const A=hubState(ex).ans||{};for(const i in A)xp+=A[i].ok?3:2});
+  let lv=1,need=100,base=0;while(xp>=base+need){base+=need;lv++;need=100+lv*50}
+  return {xp,lv,cur:xp-base,need};
+}
+const TITLES=['🌱 새싹 수험생','📗 견습 위험물러','🔥 불꽃 수련생','🧪 화학 탐험가','⚗️ 위험물 기사단','🛡️ 안전 수호자','⚡ 합격 사냥꾼','👑 필기 마스터','💼 입사 준비 완료','🌟 전설의 취준생'];
+const title=lv=>TITLES[Math.min(TITLES.length-1,Math.floor((lv-1)/3))];
+/* 기출 던전: 위험물 기출 연도별 = 한 스테이지 (1년 = 3회차 × 60문항) */
+function stages(){
+  const A=hubState(WMH).ans||{},ys=[];for(let y=2020;y<=2026;y++)ys.push(y);
+  let open=true;
+  return ys.map((y,i)=>{let n=0,ok=0;for(const id in A)if(id.startsWith(y+'-')){n++;if(A[id].ok)ok++}
+    const tot=180,rate=n?Math.round(ok/n*100):0,star=n>=tot?(rate>=80?3:rate>=60?2:1):0;
+    const st={y,lv:i+1,n,ok,tot,rate,star,open:open||n>0};if(star<2)open=false;return st});
+}
+function celebrate(h,p){
+  layer.innerHTML=`<div class="ov c" data-close="1"><div class="modal lvup"><div class="burst">✨</div><h4>${h}</h4><p>${p||''}</p><div class="btns" style="justify-content:center"><button class="btn pri" data-close="1">좋아!</button></div></div></div>`;
+  try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}
+}
+let lastLv=+(localStorage.getItem('wmh-planner-lv')||0);
+function checkLevel(){const {lv}=xpInfo();if(lastLv&&lv>lastLv&&!layer.innerHTML)celebrate(`LEVEL UP! Lv.${lv}`,title(lv)+' 달성 🎮');if(lv!==lastLv){lastLv=lv;try{localStorage.setItem('wmh-planner-lv',lv)}catch(e){}}}
+
+/* ---------- 포모도로 (타이머 상태는 이 기기에만) ---------- */
+const PK='wmh-planner-pomo';
+let P={mode:'focus',run:false,end:0,left:FOCUS,tag:'wmh'};
+try{Object.assign(P,JSON.parse(localStorage.getItem(PK)||'{}'))}catch(e){}
+const saveP=()=>{try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}};
+const pLeft=()=>P.run?Math.max(0,Math.round((P.end-Date.now())/1000)):P.left;
+const mmss=s=>pad(Math.floor(s/60))+':'+pad(s%60);
+let actx=null;
+function beep(n){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);const t=actx.currentTime+i*.35;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.start(t);o.stop(t+.3)}}catch(e){}}
+function notify(t,b){try{if(window.Notification&&Notification.permission==='granted')new Notification(t,{body:b,icon:'icons/icon-192.png'})}catch(e){}}
+function pomoStart(){if(P.run)return;P.run=true;P.end=Date.now()+P.left*1000;saveP();
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
+  try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}
+function pomoPause(){if(!P.run)return;P.left=pLeft();P.run=false;saveP()}
+function pomoReset(){P.run=false;P.mode='focus';P.left=FOCUS;saveP()}
+function pomoFinish(silent){
+  if(P.mode==='focus'){
+    const k=dkey(new Date(P.run?P.end:Date.now())),r=S.pomo[k]=Object.assign({n:0,t:{}},S.pomo[k]||{});r.t=Object.assign({},r.t);
+    r.n++;r.t[P.tag]=(r.t[P.tag]||0)+1;r.u=Date.now();
+    if(P.tag==='opic'&&k===TODAY()){const q=S.q[k]=Object.assign({},S.q[k]||{});q.opic=(q.opic||0)+50;q.u=Date.now()}
+    save();
+    P.mode='break';P.left=BREAK;P.run=true;P.end=Date.now()+BREAK*1000;saveP();
+    if(!silent){beep(3);notify('🍅 집중 50분 끝!','10분 쉬어요. +25 XP');celebrate('🍅 포모도로 완료!',`오늘 ${pomoN(k)}번째 · +25 XP<br>이제 10분 쉬어요`)}
+  }else{
+    P.mode='focus';P.left=FOCUS;P.run=false;saveP();
+    if(!silent){beep(2);notify('☕ 쉬는 시간 끝','다시 50분 집중해 볼까요?');toast('쉬는 시간 끝! 다시 집중해요')}
+  }
+}
+function pomoTick(){
+  if(P.run&&pLeft()<=0){const late=Date.now()-P.end>60000;pomoFinish(late);if(view==='quest')render()}
+  const s=pLeft(),tot=P.mode==='focus'?FOCUS:BREAK;
+  const t=document.getElementById('pt');if(t)t.textContent=mmss(s);
+  const c=document.getElementById('pc');if(c)c.style.strokeDashoffset=c.dataset.len*(s/tot);
+  const f=document.getElementById('pfloat');
+  if(f){if(P.run&&view!=='quest'){f.hidden=false;f.innerHTML=`${P.mode==='focus'?'🍅 집중':'☕ 휴식'} <b>${mmss(s)}</b>`}else f.hidden=true}
+  if(P.run)document.title=(P.mode==='focus'?'🍅 ':'☕ ')+mmss(s)+' · 플래너';else if(document.title!=='공부·일상 플래너')document.title='공부·일상 플래너';
+}
+/* 앱을 꺼둔 사이에 끝난 집중 시간도 세어 줘요 */
+setInterval(pomoTick,1000);
+
+function questV(){
+  const td=TODAY(),X=xpInfo(),G=goals(),A=hubState(WMH).ans||{},solved=Object.keys(A).length;
+  const clearDays=Object.keys(S.q).filter(allDone).length,clearStk=streak(allDone);
+  const pDays=Object.keys(S.pomo).filter(k=>pomoN(k)>0).length,pStk=streak(k=>pomoN(k)>0),pTot=Object.values(S.pomo).reduce((a,r)=>a+(r.n||0),0);
+  const boss=(g,lab,prog,sub,id)=>{const n=diffDays(td,g.date);return `<div class="boss"><div class="bh"><span class="bl">${lab}</span><button class="sbtn" data-goaled="${id}">수정</button></div>
+    <div class="bn">${esc(g.name)}</div><div class="bd"><b>${ddTxt(n)}</b><small>${g.date.replace(/-/g,'.')}</small></div>
+    ${prog==null?'':`<div class="hp"><i style="width:${Math.min(100,prog)}%"></i></div><small class="hps">${sub}</small>`}</div>`};
+  const tot=P.mode==='focus'?FOCUS:BREAK,s=pLeft(),R=88,L=2*Math.PI*R;
+  const tags=[['wmh','위험물'],['gas','가스'],['opic','오픽'],['etc','기타']];
+  const tq=pomoN(td);
+  return header('🎮 퀘스트',0)+`<main class="wrap">
+  <section class="player"><div class="av">Lv.<b>${X.lv}</b></div><div class="pi"><div class="pn">${title(X.lv)}</div>
+    <div class="xpb"><i style="width:${X.cur/X.need*100}%"></i></div><small>XP ${X.cur} / ${X.need} · 누적 ${X.xp.toLocaleString()} XP</small></div></section>
+  <div class="chips"><span>🔥 퀘스트 연속 <b>${clearStk}일</b></span><span>🍅 포모도로 <b>${pDays}일</b></span><span>📝 푼 기출 <b>${solved}</b></span></div>
+
+  <h3>⚔️ 보스 레이드</h3>
+  <div class="bosses">${boss(G.g1,'1차 보스',solved/WMH_TOT*100,`기출 ${solved}/${WMH_TOT} 처치 · ${Math.round(solved/WMH_TOT*100)}%`,'g1')}${boss(G.g2,'최종 보스',null,'','g2')}</div>
+
+  <h3>📜 일일 퀘스트 <small>${clearDays}일 올클리어</small></h3>
+  <div class="card qs">${QUESTS.map(q=>{const v=qv(td,q.id),d=v>=q.goal,pr=Math.min(100,v/q.goal*100);
+    let ctl='';
+    if(q.id==='water')ctl=`<div class="cups">${[...Array(8)].map((_,i)=>`<button class="cup ${v>=(i+1)*250?'on':''}" data-water="${(i+1)*250}" aria-label="${(i+1)*250}ml">${v>=(i+1)*250?'💧':'○'}</button>`).join('')}</div>`;
+    if(q.id==='run')ctl=`<div class="stp"><button class="sbtn" data-qd="run|-1">−1km</button><button class="sbtn" data-qd="run|1">+1km</button><button class="sbtn" data-qd="run|5">5km 완료</button></div>`;
+    if(q.id==='opic')ctl=`<div class="stp"><button class="sbtn" data-qd="opic|-10">−10분</button><button class="sbtn" data-qd="opic|10">+10분</button><button class="sbtn" data-qd="opic|30">+30분</button><span class="hintx">오픽 포모도로 1회 = 50분</span></div>`;
+    return `<div class="qrow ${d?'done':''}"><div class="qh"><span class="qi">${q.ico}</span><b>${q.name}</b><span class="qv">${d?'CLEAR ✓':q.fmt(v)+' / '+q.fmt(q.goal)}</span></div>
+    <div class="qbar"><i style="width:${pr}%"></i></div>${ctl}<small class="qst">🔥 연속 ${streak(k=>qDone(k,q))}일 · 총 ${Object.keys(S.q).filter(k=>qDone(k,q)).length}일 달성 · +30 XP</small></div>`}).join('')}
+  ${allDone(td)?'<div class="allclr">🏆 오늘 퀘스트 올 클리어! +50 XP</div>':''}</div>
+
+  <h3>🍅 포모도로 <small>집중 50분 · 휴식 10분</small></h3>
+  <div class="card pomo ${P.mode}">
+    <div class="ptags">${tags.map(([k,l])=>`<button class="cat ${P.tag===k?'on':''}" data-ptag="${k}">${l}</button>`).join('')}</div>
+    <div class="pring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--bg3)" stroke-width="12"/><circle id="pc" data-len="${L}" cx="100" cy="100" r="${R}" fill="none" stroke="${P.mode==='focus'?'var(--bad)':'var(--ok)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(s/tot)}"/></svg>
+      <div><small>${P.mode==='focus'?'🍅 집중':'☕ 휴식'}</small><b id="pt">${mmss(s)}</b></div></div>
+    <div class="btns" style="justify-content:center">${P.run?`<button class="btn" data-po="pause">일시정지</button>`:`<button class="btn pri" data-po="start">${s<tot?'계속':'시작'}</button>`}<button class="btn" data-po="skip">${P.mode==='focus'?'건너뛰기':'휴식 끝내기'}</button><button class="btn" data-po="reset">처음부터</button></div>
+    <div class="tom">${tq?'🍅'.repeat(Math.min(tq,12))+(tq>12?' +'+(tq-12):''):'<span>오늘 첫 포모도로를 시작해요</span>'}</div>
+    <div class="pst"><div><b>${tq}</b><small>오늘</small></div><div><b>${pDays}일</b><small>포모도로 한 날</small></div><div><b>${pStk}일</b><small>연속</small></div><div><b>${pTot}회</b><small>총 ${Math.round(pTot*50/60)}시간</small></div></div>
+  </div>
+
+  <h3>🏰 위험물 기출 던전 <small>1년치 = 1 스테이지</small></h3>
+  <div class="dun">${stages().map(st=>{const p=st.n/st.tot*100;
+    return `<div class="stg ${st.open?'':'lock'} ${st.star?'clr':''}"><div class="sl">STAGE ${st.lv}</div><div class="sy">${st.y}년</div>
+    <div class="stars">${[1,2,3].map(i=>`<i class="${st.star>=i?'on':''}">★</i>`).join('')}</div>
+    <div class="hp"><i style="width:${p}%"></i></div><small>${st.open?`${st.n}/${st.tot} · 정답 ${st.rate}%`:'🔒 앞 스테이지 ★★ 필요'}</small>
+    ${st.open?`<a class="go2" href="../hub/?s=wmh">${st.n?'이어서 도전':'도전!'}</a>`:''}</div>`}).join('')}</div>
+  <p class="rule">★ 180문제 다 풀기 · ★★ 정답률 60% 이상 (합격선) · ★★★ 80% 이상<br>★★를 따면 다음 연도가 열려요. XP: 기출 1문제 +2 (맞히면 +3) · 할 일 +5 · 포모도로 +25 · 퀘스트 +30</p>
+  </main>`;
+}
+const WMH_TOT=1260;
+
 function render(){
   const y=scrollY,keep=view;
-  app.innerHTML=(view==='day'?dayV():view==='week'?weekV():view==='month'?monthV():studyV())+tabbar();
+  app.innerHTML=(view==='day'?dayV():view==='quest'?questV():view==='week'?weekV():view==='month'?monthV():studyV())+tabbar();
   if(keep===render._last&&render._k===cur+mon)scrollTo(0,y);else scrollTo(0,0);
   render._last=view;render._k=cur+mon;
   const t=document.getElementById('addt');if(t){const h=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addFromBox(t.closest('.addbox').querySelector('[data-add]').dataset.add)}};t.onkeydown=h;document.getElementById('addtm').onkeydown=h}
+  pomoTick();checkLevel();
   const mm=document.getElementById('memo');if(mm)mm.oninput=()=>{S.memo[cur]={x:mm.value,u:Date.now()};save()};
 }
 
@@ -355,7 +554,7 @@ function ddModal(x){
 }
 
 document.addEventListener('click',e=>{
-  const b=e.target.closest('button,[data-close]');if(!b)return;const D=b.dataset;
+  const b=e.target.closest('button,[data-close],[data-tab]');if(!b)return;const D=b.dataset;
   if(D.close&&e.target===b){close();return}
   if(D.tab){view=D.tab;if(view==='month')mon=cur.slice(0,7);render();return}
   if(D.nav){const n=+D.nav;if(view==='day')cur=addD(cur,n);else if(view==='week')cur=addD(cur,7*n);else if(view==='month'){const [y,m]=mon.split('-').map(Number);const d=new Date(y,m-1+n,1);mon=dkey(d).slice(0,7)}render();return}
@@ -370,6 +569,13 @@ document.addEventListener('click',e=>{
   if(D.ddh){modal(`<h4>${esc(exName(D.ddh))} 시험일</h4><p style="color:var(--mute);margin:0">시험일은 문제은행 앱 홈 화면 왼쪽 위 D-day를 눌러 정해요. 정하면 여기에도 바로 보여요.</p><div class="btns"><a class="btn pri" href="../hub/?s=${D.ddh}">문제은행 열기</a><button class="btn" data-close="1">닫기</button></div>`);return}
   if(D.goal){const g=S.goal[D.goal]||'';modal(`<h4>${esc(exName(D.goal))} 주간 목표</h4><label>일주일에 공부할 시간 (시간)</label><input id="gv" type="number" min="0" max="100" inputmode="numeric" value="${g}"><div class="btns"><button class="btn pri" data-m="goal" data-id="${D.goal}">저장</button><button class="btn" data-close="1">취소</button></div>`);return}
   if(D.theme){S.theme=D.theme;document.documentElement.dataset.theme=S.theme;document.querySelector('meta[name=theme-color]').content=S.theme==='dark'?'#1d2026':'#ffffff';save();render();return}
+  if(D.water){const v=+D.water,c=qv(TODAY(),'water');setQ('water',c===v?v-250:v);render();return}
+  if(D.qd){const [id,n]=D.qd.split('|');const q=QUESTS.find(x=>x.id===id),c=qv(TODAY(),id);setQ(id,+n===q.goal&&id==='run'?Math.max(c,q.goal):c+(+n));render();return}
+  if(D.ptag){P.tag=D.ptag;saveP();render();return}
+  if(D.po){const o=D.po;if(o==='start')pomoStart();if(o==='pause')pomoPause();if(o==='reset')pomoReset();
+    if(o==='skip'){if(P.mode==='focus'){P.mode='break';P.left=BREAK;P.run=false;saveP()}else{P.mode='focus';P.left=FOCUS;P.run=false;saveP()}}render();return}
+  if(D.goaled){const g=goals()[D.goaled];modal(`<h4>${D.goaled==='g1'?'1차 보스 (목표)':'최종 보스 (목표)'}</h4><label>목표</label><input id="gn" value="${esc(g.name)}" autocomplete="off"><label>목표 날짜</label><input id="gd" type="date" value="${g.date}"><div class="btns"><button class="btn pri" data-m="goalsave" data-id="${D.goaled}">저장</button><button class="btn" data-close="1">취소</button></div>`);return}
+  if(D.m==='goalsave'){const n=document.getElementById('gn').value.trim(),d=document.getElementById('gd').value;if(!n||!d)return toast('목표와 날짜를 넣어 주세요');S.goals[D.id]={name:n,date:d,u:Date.now()};save();close();render();return}
   const a=D.a;
   if(a==='gotoday'){cur=TODAY();mon=cur.slice(0,7);render();return}
   if(a==='ddnew'){ddModal(null);return}
@@ -405,7 +611,7 @@ function rpc(fn,body,keepalive){
 function merge(a,b){
   if(!b)return a;if(!a)return b;
   const n=Object.assign({},a);
-  ['items','dd','memo'].forEach(f=>{const A=a[f]||{},B=b[f]||{},o=Object.assign({},A);for(const k in B)if(!o[k]||(B[k].u||0)>(o[k].u||0))o[k]=B[k];n[f]=o});
+  ['items','dd','memo','q','pomo','goals'].forEach(f=>{const A=a[f]||{},B=b[f]||{},o=Object.assign({},A);for(const k in B)if(!o[k]||(B[k].u||0)>(o[k].u||0))o[k]=B[k];n[f]=o});
   if((b.goalU||0)>(a.goalU||0)){n.goal=b.goal;n.goalU=b.goalU}
   n.ts=Math.max(a.ts||0,b.ts||0);n.theme=a.theme;
   return n;
@@ -447,6 +653,7 @@ addEventListener('online',()=>pull());
 setInterval(()=>{if(on()&&!document.hidden)pull()},90000);
 
 if(S.theme==='dark')document.querySelector('meta[name=theme-color]').content='#1d2026';
+if(P.run&&pLeft()<=0){const endT=P.end;if(P.mode==='focus'){pomoFinish(true);if(Date.now()>endT+BREAK*1000){P.mode='focus';P.left=FOCUS;P.run=false}else P.end=endT+BREAK*1000;saveP()}else pomoFinish(true)}
 render();pull();
 })();
 </script>
