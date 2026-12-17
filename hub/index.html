@@ -128,7 +128,12 @@ nav.tab button svg{width:26px;height:26px}nav.tab button.on{color:var(--blue);fo
 .slg{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mute)}.slg i{width:14px;height:14px;border-radius:50%;background:var(--blue)}.slg i.o{margin-left:8px;background:color-mix(in srgb,var(--blue) 25%,transparent)}
 @media(max-width:420px){.sc{grid-template-columns:80px 1fr}.sc>span{font-size:14px}.scb b,.scb em{font-size:13px}}
 .mtab{display:flex;gap:6px;margin-left:4px}.mtab .pill{padding:6px 12px;font-size:14px}
-.mcard{margin-bottom:6px}.memo{padding-bottom:40px}
+.mcard{margin-bottom:6px}main.wrap.memo{max-width:1500px;padding-left:14px;padding-right:14px}
+.mpair{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.mpair>div{min-width:0}
+.mlab{position:sticky;top:var(--sbh,100px);z-index:3;background:var(--bg);padding:8px 0 4px;font-weight:800;font-size:14px;color:var(--mute)}
+.mblank .k,.mblank .k *{color:transparent!important}.mblank .mm{background:#fffbe3}.mblank .mc{background:transparent;border:1.5px dashed var(--line)}
+.mblank .mt th span.k{border-bottom:1.5px dashed var(--line);min-height:1.2em}.mblank .pc b.k{border-bottom:1px dashed var(--line)}
+@media(max-width:700px){.mpair{grid-template-columns:1fr}.mlab{display:none}.mblank{margin-top:-6px}}
 .mb{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
 .mh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.mh b{background:#18a7d8;color:#fff;border-radius:8px;padding:3px 10px;font-size:15px}.mh.y b{background:#f2c200;color:#222}.mh span{font-weight:800;font-size:16px}
 .mm{background:#fff7c2;color:#c0262d;border-radius:8px;padding:6px 10px;font-weight:800;font-size:14px;margin-bottom:8px}.mm small{color:#1d6fd8;font-weight:700}
@@ -138,8 +143,8 @@ nav.tab button svg{width:26px;height:26px}nav.tab button.on{color:var(--blue);fo
 .mx th{width:auto}.mx td.k{font-weight:600}
 .mc{display:inline-flex;flex-direction:column;background:var(--bg3);border-radius:8px;padding:4px 8px;margin:3px;font-weight:700;line-height:1.25}.mc em{font-style:normal;color:#e0262d}.mc small{font-weight:500;color:var(--mute);font-size:11px}
 .mn{margin:10px 2px 0;font-size:14px;color:var(--mute)}.mn .k{color:#c0262d;font-weight:800}
-.memo.hid .k:not(.rv),.memo.hid .pc:not(.rv) .k{color:transparent!important;background:repeating-linear-gradient(135deg,var(--bg3) 0 6px,var(--line) 6px 8px)!important;border-radius:6px;cursor:pointer}
-.memo.hid .k:not(.rv) *,.memo.hid .pc:not(.rv) .k *{color:transparent!important}
+.memo.hid .mfull .k:not(.rv),.memo.hid .mfull .pc:not(.rv) .k{color:transparent!important;background:repeating-linear-gradient(135deg,var(--bg3) 0 6px,var(--line) 6px 8px)!important;border-radius:6px;cursor:pointer}
+.memo.hid .mfull .k:not(.rv) *,.memo.hid .mfull .pc:not(.rv) .k *{color:transparent!important}
 .ptg{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:6px}
 .pg{text-align:center;font-size:12px;font-weight:700;color:var(--mute)}
 .pc{border:1.5px solid var(--line);border-radius:8px;padding:4px 2px;text-align:center;display:flex;flex-direction:column;align-items:center;background:var(--bg2);min-width:0}
@@ -756,7 +761,7 @@ function hazHTML(){
    <tr><th rowspan="3">제2류</th><td>철분·금속분·마그네슘</td><td class="k">화기주의, 물기엄금</td></tr><tr><td>인화성고체</td><td class="k">화기엄금</td></tr><tr><td>그 밖의 것</td><td class="k">화기주의</td></tr>
    <tr><th rowspan="2">제3류</th><td>자연발화성 물질</td><td class="k">화기엄금, 공기접촉엄금</td></tr><tr><td>금수성 물질</td><td class="k">물기엄금</td></tr>
    <tr><th>제4류</th><td colspan="2" class="k">화기엄금</td></tr><tr><th>제5류</th><td colspan="2" class="k">화기엄금, 충격주의</td></tr><tr><th>제6류</th><td colspan="2" class="k">가연물접촉주의</td></tr></table></section>`;
-  return blk(HAZ[0])+blk(HAZ[1])+blk(HAZ[2])+h4+blk(HAZ[3])+blk(HAZ[4])+mix+lab;
+  return [blk(HAZ[0]),blk(HAZ[1]),blk(HAZ[2]),h4,blk(HAZ[3]),blk(HAZ[4]),mix,lab];
 }
 const PT=[[1,'H','수소','1'],[2,'He','헬륨','4'],[3,'Li','리튬','7'],[4,'Be','베릴륨','9'],[5,'B','붕소','11'],[6,'C','탄소','12'],[7,'N','질소','14'],[8,'O','산소','16'],[9,'F','플루오린','19'],[10,'Ne','네온','20'],
  [11,'Na','나트륨','23'],[12,'Mg','마그네슘','24'],[13,'Al','알루미늄','27'],[14,'Si','규소','28'],[15,'P','인','31'],[16,'S','황','32'],[17,'Cl','염소','35.5'],[18,'Ar','아르곤','40'],[19,'K','칼륨','39'],[20,'Ca','칼슘','40']];
@@ -765,23 +770,26 @@ function ptHTML(){
   const fam=z=>[3,11,19].includes(z)?'a1':[4,12,20].includes(z)?'a2':[9,17].includes(z)?'hl':[2,10,18].includes(z)?'ng':z===1?'h':'';
   const cells=PT.map(([z,s,n,m])=>{const [r,c]=pos(z);return `<div class="pc ${fam(z)}" style="grid-row:${r+1};grid-column:${c}"><i>${z}</i><b class="k">${s}</b><span class="k">${n}</span><small class="k">${m}</small></div>`}).join('');
   const heads=['1족','2족','13족','14족','15족','16족','17족','18족'].map((g,k)=>`<div class="pg" style="grid-row:1;grid-column:${k+1}">${g}</div>`).join('');
-  return `<section class="mb"><div class="mh"><b>주기율표</b><span>원자번호 1~20</span></div><div class="mm"><span class="k">수 헬 리 베 붕 탄 질 산 플 네 / 나 마 알 규 인 황 염 아 칼 칼</span></div>
+  return [`<section class="mb"><div class="mh"><b>주기율표</b><span>원자번호 1~20</span></div><div class="mm"><span class="k">수 헬 리 베 붕 탄 질 산 플 네 / 나 마 알 규 인 황 염 아 칼 칼</span></div>
   <div class="ptg">${heads}${cells}</div>
   <div class="plg"><span class="a1">알칼리금속</span><span class="a2">알칼리토금속</span><span class="hl">할로젠</span><span class="ng">비활성기체</span></div>
-  <p class="mn">원자번호 · <b>기호</b> · 이름 · 원자량 순서예요. 원자량은 시험에 자주 쓰는 값(Cl 35.5)이에요.</p></section>`;
+  <p class="mn">원자번호 · <b>기호</b> · 이름 · 원자량 순서예요. 원자량은 시험에 자주 쓰는 값(Cl 35.5)이에요.</p></section>`];
 }
+let memoPen=null;
 function renderMemo(){
-  const bd=BOARD.open;
+  if(memoPen===null){memoPen=INK.on;if(!INK.on)INK.toggle()}
+  const bl=memoId==='haz'?hazHTML():ptHTML();
   app.innerHTML=`<div class="sbar"><div class="in"><button class="ib" data-a="mleave" aria-label="나가기">${IC.exit}</button>
   <div class="mtab">${Object.entries(MEMOS).map(([k,t])=>`<button class="pill ${k===memoId?'on':''}" data-mo="${k}">${k==='haz'?'1~6류 표':'주기율표'}</button>`).join('')}</div>
-  <button class="pill ${memoHide?'on':''}" data-a="mhide" style="margin-left:auto">${memoHide?'가리기 ON':'가리기'}</button><button class="ib bd ${bd?'on':''}" data-a="board" aria-label="깜지장">${IC.board}</button></div>
-  <div class="meta"><b>${MEMOS[memoId]}</b> · 왼쪽 표 보고 오른쪽에 깜지 쓰기${memoHide?' · 가린 칸을 누르면 보여요':''}</div></div>
-  <main class="wrap memo ${memoHide?'hid':''}">${memoId==='haz'?hazHTML():ptHTML()}</main>`;
+  <button class="pill ${memoHide?'on':''}" data-a="mhide" style="margin-left:auto">${memoHide?'가리기 ON':'가리기'}</button><button class="ib pen ${INK.on?'on':''}" data-a="pen" aria-label="펜슬 필기">${IC.pen}</button></div>
+  <div class="meta"><b>${MEMOS[memoId]}</b> · 왼쪽 표 보고 오른쪽 빈칸에 펜슬로 채우기${memoHide?' · 가린 칸을 누르면 보여요':''}</div></div>
+  <main class="wrap memo ${memoHide?'hid':''}"><div class="mpair mlab"><div>📘 정답 표</div><div>✍️ 빈칸 · 펜슬로 채우기 (아래 휴지통 = 전체 지우기)</div></div>
+  ${bl.map((b,i)=>`<div class="mpair"><div class="mfull">${b}</div><div class="mblank" data-ink="${memoId}${i}">${b}</div></div>`).join('')}</main>`;
   document.body.classList.add('solving');layoutVars();document.documentElement.style.setProperty('--fth','0px');
-  BOARD.attach('M|'+memoId);if(!BOARD.open&&innerWidth>=760)BOARD.toggle(true);
+  INK.attach('MK|'+memoId);
   let last=Date.now();timerId=setInterval(()=>{const n=Date.now(),dt=(n-last)/1000;last=n;if(document.hidden||dt<=0||dt>=15)return;const td=today();S.tsec=S.tsec||{};S.tsec[td]=(S.tsec[td]||0)+dt;if((n/1000|0)%10===0)save()},1000);
 }
-document.addEventListener('click',e=>{if(view!=='memo')return;const k=e.target.closest('.memo.hid .pc')||e.target.closest('.memo.hid .k');if(k)k.classList.toggle('rv')});
+document.addEventListener('click',e=>{if(view!=='memo')return;const k=e.target.closest('.memo.hid .mfull .pc')||e.target.closest('.memo.hid .mfull .k');if(k)k.classList.toggle('rv')});
 function memoCards(){return H.id!=='wmh'?'':`<h3>암기 깜지</h3><div class="tiles mcard">
   <button class="tile" data-memo="haz">${IC.list}<b>위험물 1~6류 표</b><span>유별·지정수량·품명 보면서 깜지</span></button>
   <button class="tile" data-memo="pt">${IC.grad}<b>주기율표 1~20번</b><span>기호·이름·원자량 보면서 깜지</span></button></div>`}
@@ -794,8 +802,8 @@ document.addEventListener('click',e=>{
   const d=b.dataset,s=S.sess;
   if(d.tab){view=d.tab;return render()}
   if(d.memo){memoId=d.memo;memoHide=false;view='memo';return render()}
-  if(d.mo){memoId=d.mo;return render()}
-  if(d.a==='mleave'){view='subj';return render()}
+  if(d.mo){memoId=d.mo;render();return scrollTo(0,0)}
+  if(d.a==='mleave'){if(memoPen===false&&INK.on)INK.toggle();memoPen=null;view='subj';return render()}
   if(d.a==='mhide'){memoHide=!memoHide;return render()}
   if(d.r){selRound=d.r;return render()}
   if(d.go){const R=ROUNDS.find(R=>R.key===selRound);return start(`${R.y}년 ${R.r}회`,R.qs.map(q=>q.id),d.go,{key:R.key})}
