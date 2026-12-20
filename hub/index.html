@@ -127,6 +127,32 @@ nav.tab button svg{width:26px;height:26px}nav.tab button.on{color:var(--blue);fo
 .scb em{flex:none;margin-left:auto;padding:0 12px 0 6px;font-style:normal;font-weight:700;font-size:14px;white-space:nowrap}
 .slg{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mute)}.slg i{width:14px;height:14px;border-radius:50%;background:var(--blue)}.slg i.o{margin-left:8px;background:color-mix(in srgb,var(--blue) 25%,transparent)}
 @media(max-width:420px){.sc{grid-template-columns:80px 1fr}.sc>span{font-size:14px}.scb b,.scb em{font-size:13px}}
+.mtab{display:flex;gap:6px;margin-left:4px}.mtab .pill{padding:6px 12px;font-size:14px}
+.mcard{margin-bottom:6px}main.wrap.memo{max-width:1500px;padding-left:14px;padding-right:14px}
+.mpair{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.mpair>div{min-width:0}
+.mlab{position:sticky;top:var(--sbh,100px);z-index:3;background:var(--bg);padding:8px 0 4px;font-weight:800;font-size:14px;color:var(--mute)}
+.mblank .k,.mblank .k *{color:transparent!important}.mblank .mm{background:#fffbe3}.mblank .mc{background:transparent;border:1.5px dashed var(--line)}
+.mblank .mt th span.k{border-bottom:1.5px dashed var(--line);min-height:1.2em}.mblank .pc b.k{border-bottom:1px dashed var(--line)}
+@media(max-width:700px){.mpair{grid-template-columns:1fr}.mlab{display:none}.mblank{margin-top:-6px}}
+.mb{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
+.mh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.mh b{background:#18a7d8;color:#fff;border-radius:8px;padding:3px 10px;font-size:15px}.mh.y b{background:#f2c200;color:#222}.mh span{font-weight:800;font-size:16px}
+.mm{background:#fff7c2;color:#c0262d;border-radius:8px;padding:6px 10px;font-weight:800;font-size:14px;margin-bottom:8px}.mm small{color:#1d6fd8;font-weight:700}
+:root:not([data-theme=light]) .mm{background:#3b3412;color:#ff8a8a}
+.mt{width:100%;border-collapse:collapse;font-size:14px}.mt th,.mt td{border:1px solid var(--line);padding:6px 7px;vertical-align:middle;text-align:left}
+.mt th{background:var(--bg3);width:96px;font-weight:700;white-space:nowrap;font-size:13px}.mt th i{font-style:normal;color:#1d6fd8;font-weight:800;margin-right:4px}.mt th b{display:block;font-size:13px}.mt th span{display:block;color:#c0262d;font-weight:800}
+.mx th{width:auto}.mx td.k{font-weight:600}
+.mc{display:inline-flex;flex-direction:column;background:var(--bg3);border-radius:8px;padding:4px 8px;margin:3px;font-weight:700;line-height:1.25}.mc em{font-style:normal;color:#e0262d}.mc small{font-weight:500;color:var(--mute);font-size:11px}
+.mn{margin:10px 2px 0;font-size:14px;color:var(--mute)}.mn .k{color:#c0262d;font-weight:800}
+.memo.hid .mfull .k:not(.rv),.memo.hid .mfull .pc:not(.rv) .k{color:transparent!important;background:repeating-linear-gradient(135deg,var(--bg3) 0 6px,var(--line) 6px 8px)!important;border-radius:6px;cursor:pointer}
+.memo.hid .mfull .k:not(.rv) *,.memo.hid .mfull .pc:not(.rv) .k *{color:transparent!important}
+.ptg{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:6px}
+.pg{text-align:center;font-size:12px;font-weight:700;color:var(--mute)}
+.pc{border:1.5px solid var(--line);border-radius:8px;padding:4px 2px;text-align:center;display:flex;flex-direction:column;align-items:center;background:var(--bg2);min-width:0}
+.pc i{font-style:normal;font-size:11px;color:var(--mute);align-self:flex-start;padding-left:3px}.pc b{font-size:clamp(16px,2.6vw,24px);line-height:1.1}.pc span{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;max-width:100%}.pc small{font-size:11px;color:var(--mute)}
+.pc span,.pc small{display:block;min-width:2.4em}
+.pc.a1,.plg .a1{background:#ffe1e1}.pc.a2,.plg .a2{background:#ffeccc}.pc.hl,.plg .hl{background:#e1f6df}.pc.ng,.plg .ng{background:#e3ecff}.pc.h{background:#f4f4f4}
+:root:not([data-theme=light]) .pc{background:var(--bg3)}
+.plg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:13px;font-weight:700}.plg span{padding:3px 10px;border-radius:999px;color:#222}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:120px;margin-top:8px}
 .week div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:13px;color:var(--mute)}
 .week i{width:70%;background:var(--blue);border-radius:6px 6px 2px 2px;min-height:3px;margin:4px 0}
@@ -452,6 +478,7 @@ function render(){
   stopTimer();
   if(view!=='solve'){INK.detach();BOARD.detach();document.body.classList.remove('solving');$('#calc')?.remove()}
   if(view==='solve')return renderSolve();
+  if(view==='memo')return renderMemo();
   if(view==='result')return renderResult();
   let h=header()+'<main class="wrap">';
   if(view==='home')h+=homeV();
@@ -512,7 +539,7 @@ function roundV(){
 function inYr(q){return q.y>=S.yr[0]&&q.y<=S.yr[1]}
 function subjV(){
   const opt=v=>YEARS.slice().reverse().map(y=>`<option value="${y}" ${y===v?'selected':''}>${y}년</option>`).join('');
-  return `<div class="yrsel"><span>학습할<br>연도 선택</span><label class="ysel">${IC.cal}<select id="yf" aria-label="시작 연도">${opt(S.yr[0])}</select></label><b>~</b><label class="ysel">${IC.cal}<select id="yt" aria-label="끝 연도">${opt(S.yr[1])}</select></label></div>
+  return memoCards()+`<div class="yrsel"><span>학습할<br>연도 선택</span><label class="ysel">${IC.cal}<select id="yf" aria-label="시작 연도">${opt(S.yr[0])}</select></label><b>~</b><label class="ysel">${IC.cal}<select id="yt" aria-label="끝 연도">${opt(S.yr[1])}</select></label></div>
   <p class="hint">${SUBJ.map((n,k)=>(k*PER+1)+'~'+((k+1)*PER)+'번 '+n).join(', ')}</p><div class="subj">`+
   SUBJ.map((n,k)=>{const ids=Object.values(Q).filter(q=>q.s===k&&inYr(q)).map(q=>q.id),d=ids.filter(i=>S.ans[i]),ok=d.filter(i=>S.ans[i].ok).length,pc=ids.length?Math.round(d.length/ids.length*100):0;
     return `<div class="card"><h4>${n}</h4><p>학습률 ${pc}% · 정답률 ${d.length?Math.round(ok/d.length*100):0}%</p><div class="prog"><div class="bar2"><i style="width:${pc}%"></i></div><span>(${d.length}/${ids.length})</span></div><div class="btns"><button class="btn pri" data-s="${k}" data-m="next">안 푼 20문제 연습</button><button class="btn" data-s="${k}" data-m="all">전체 연습</button><button class="btn" data-s="${k}" data-m="rand">랜덤 20 시험</button></div></div>`}).join('')+'</div>';
@@ -676,6 +703,97 @@ function omrOld(){
   const s=S.sess;
   layer.innerHTML=`<div class="ov" data-close="1"><div class="sheet"><h4>문제 목록 · 답안 ${Object.keys(s.pick).length}/${s.ids.length}</h4><div class="omr">${s.ids.map((id,k)=>{const p=s.pick[id];let c='';if(p!==undefined)c=(s.mode==='p'||s.mode==='v')?(p===Q[id].a?'k':'x'):'a';if(s.mode==='v'&&p===undefined)c='x';return `<button class="${c} ${k===s.i?'cur':''}" data-j="${k}">${k+1}</button>`}).join('')}</div></div></div>`;
 }
+/* ---------- 암기 깜지: 왼쪽 표 + 오른쪽 판서장 ---------- */
+let memoId='haz',memoHide=false;
+const MEMOS={haz:'위험물 1~6류 총정리',pt:'주기율표 1~20번'};
+function mchip(t){const [n,f]=t.split('|');return `<span class="k mc"><span><em>${n[0]}</em>${n.slice(1)}</span>${f?`<small>${f}</small>`:''}</span>`}
+const HAZ=[
+ {n:'제1류',p:'산화성고체',m:'아염과무 / 브요질 / 과중',a:'(일·삼·천 = 50·300·1000kg)',r:[
+  ['Ⅰ','50kg',['아염소산염류|~ClO₂','염소산염류|~ClO₃','과염소산염류|~ClO₄','무기과산화물|알칼리금속 · 그 외']],
+  ['Ⅱ','300kg',['브로민산염류|~BrO₃','요오드산염류|~IO₃','질산염류|~NO₃']],
+  ['Ⅲ','1000kg',['과망간산염류|~MnO₄','중크롬산염류|~Cr₂O₇']]]},
+ {n:'제2류',p:'가연성고체',m:'황적유 / 마철금 / 인',a:'(백·오백·천 = 100·500·1000kg)',r:[
+  ['Ⅱ','100kg',['황화린|삼·오·칠황화린','적린|P','유황|S']],
+  ['Ⅲ','500kg',['마그네슘|Mg','철분|Fe','금속분|Al · Zn · Sb']],
+  ['Ⅲ','1000kg',['인화성고체|고형알코올, 인화점 40℃ 미만']]]},
+ {n:'제3류',p:'자연발화성 · 금수성 물질',m:'칼나알알 / 황 / 알유 / 금금칼',a:'(10·20·50·300kg)',r:[
+  ['Ⅰ','10kg',['칼륨|K','나트륨|Na','알킬알루미늄|트리메틸 · 트리에틸','알킬리튬|RLi']],
+  ['Ⅰ','20kg',['황린|P₄']],
+  ['Ⅱ','50kg',['알칼리금속·알칼리토금속|Li · Ca (K·Na 제외)','유기금속화합물|알킬Al·Li 제외']],
+  ['Ⅲ','300kg',['금속수소화합물|~H, ~H₂','금속인화합물|~P, P₂','칼슘·알루미늄의 탄화물|CaC₂ · Al₄C₃']]]},
+ {n:'제5류',p:'자기반응성물질',m:'질유 / 니니아디히 / 히히',a:'(10·200·100kg)',r:[
+  ['Ⅰ','10kg',['질산에스테르류|질산메틸 · 질산에틸 · 니트로셀룰로오스 · 니트로글리세린 · 니트로글리콜','유기과산화물|과산화벤조일 · MEKPO · 아세틸퍼옥사이드']],
+  ['Ⅱ','200kg',['니트로화합물|TNT · 피크르산(TNP) · 헥소겐 · 테트릴','니트로소화합물|~(NO)₂','아조화합물|-N=N-','디아조화합물|-N≡N-','히드라진유도체|염산 · 황산히드라진']],
+  ['Ⅱ','100kg',['히드록실아민','히드록실아민염류']]]},
+ {n:'제6류',p:'산화성액체',m:'질과과',a:'(Ⅰ등급 300kg)',r:[
+  ['Ⅰ','300kg',['질산|HNO₃','과염소산|HClO₄','과산화수소|H₂O₂']]]}];
+const H4=[
+ ['특수인화물','Ⅰ','50L',['이황화탄소','디에틸에테르','아세트알데히드','산화프로필렌']],
+ ['제1석유류 비수용','Ⅱ','200L',['휘발유','벤젠','톨루엔','메틸에틸케톤','콜로디온','초산에스테르류','의산에스테르류']],
+ ['제1석유류 수용','Ⅱ','400L',['아세톤','피리딘','시안화수소']],
+ ['알코올류','Ⅱ','400L',['메틸알코올','에틸알코올','이소프로필알코올']],
+ ['제2석유류 비수용','Ⅲ','1000L',['등유','경유','송근유','크실렌','테레핀유','스티렌','클로로벤젠','장뇌유','부틸알코올']],
+ ['제2석유류 수용','Ⅲ','2000L',['의산|개미산','초산|아세트산','아크릴산','에틸셀로솔브','히드라진|N₂H₄']],
+ ['제3석유류 비수용','Ⅲ','2000L',['중유','클레오소트유','메타크레졸','아닐린','니트로벤젠']],
+ ['제3석유류 수용','Ⅲ','4000L',['글리세린','에틸렌글리콜']],
+ ['제4석유류','Ⅲ','6000L',['윤활유','기어유','실린더유']],
+ ['동식물유류','Ⅲ','10000L',['건성유','반건성유','불건성유']]];
+function hazHTML(){
+  const blk=b=>`<section class="mb"><div class="mh"><b>${b.n}</b><span>${b.p}</span></div><div class="mm"><span class="k">${b.m}</span> <small class="k">${b.a}</small></div>
+   <table class="mt">${b.r.map(([g,q,it])=>`<tr><th><i>${g}</i><span class="k">${q}</span></th><td>${it.map(mchip).join('')}</td></tr>`).join('')}</table></section>`;
+  const h4=`<section class="mb"><div class="mh"><b>제4류</b><span>인화성액체</span></div><div class="mm"><span class="k">특 · 1석 · 알 · 2석 · 3석 · 4석 · 동</span> <small class="k">(50 / 200·400 / 400 / 1000·2000 / 2000·4000 / 6000 / 10000L)</small></div>
+   <table class="mt">${H4.map(([n,g,q,it])=>`<tr><th><i>${g}</i><b>${n}</b><span class="k">${q}</span></th><td>${it.map(mchip).join('')}</td></tr>`).join('')}</table>
+   <table class="mt mx"><tr><th>구분</th><th>요오드값</th><th>종류</th></tr>
+   <tr><th>건성유</th><td class="k">130 이상</td><td>${['해바라기유','정어리유','동유','아마인유','들기름'].map(mchip).join('')}</td></tr>
+   <tr><th>반건성유</th><td class="k">100 ~ 130</td><td>${['참기름','목화씨유','채종유','콩기름'].map(mchip).join('')}</td></tr>
+   <tr><th>불건성유</th><td class="k">100 이하</td><td>${['피마자유','야자유','올리브유','동백유'].map(mchip).join('')}</td></tr></table></section>`;
+  const mix=`<section class="mb"><div class="mh y"><b>혼재 가능 유별</b></div>
+   <table class="mt mx"><tr><th>운반 시</th><th>옥내저장 시 (1m 이상 간격)</th></tr>
+   <tr><td class="k">1류 + 6류</td><td class="k">1류(알칼리금속 과산화물 제외) + 5류</td></tr>
+   <tr><td class="k">3류 + 4류</td><td class="k">1류 + 6류</td></tr>
+   <tr><td class="k">5류 + 2류 + 4류</td><td class="k">1류 + 3류(자연발화성, 황린 포함)</td></tr>
+   <tr><td></td><td class="k">2류(인화성고체) + 4류</td></tr>
+   <tr><td></td><td class="k">3류(알킬알루미늄 등) + 4류(알킬Al·Li 함유)</td></tr>
+   <tr><td></td><td class="k">4류(유기과산화물 함유) + 5류(유기과산화물)</td></tr></table>
+   <p class="mn">※ 물속에 저장: <span class="k">황린, 이황화탄소</span></p></section>`;
+  const lab=`<section class="mb"><div class="mh y"><b>운반용기 외부 표시사항</b></div><table class="mt mx">
+   <tr><th rowspan="2">제1류</th><td>알칼리금속의 과산화물</td><td class="k">화기·충격주의, 물기엄금, 가연물접촉주의</td></tr><tr><td>그 밖의 것</td><td class="k">화기·충격주의, 가연물접촉주의</td></tr>
+   <tr><th rowspan="3">제2류</th><td>철분·금속분·마그네슘</td><td class="k">화기주의, 물기엄금</td></tr><tr><td>인화성고체</td><td class="k">화기엄금</td></tr><tr><td>그 밖의 것</td><td class="k">화기주의</td></tr>
+   <tr><th rowspan="2">제3류</th><td>자연발화성 물질</td><td class="k">화기엄금, 공기접촉엄금</td></tr><tr><td>금수성 물질</td><td class="k">물기엄금</td></tr>
+   <tr><th>제4류</th><td colspan="2" class="k">화기엄금</td></tr><tr><th>제5류</th><td colspan="2" class="k">화기엄금, 충격주의</td></tr><tr><th>제6류</th><td colspan="2" class="k">가연물접촉주의</td></tr></table></section>`;
+  return [blk(HAZ[0]),blk(HAZ[1]),blk(HAZ[2]),h4,blk(HAZ[3]),blk(HAZ[4]),mix,lab];
+}
+const PT=[[1,'H','수소','1'],[2,'He','헬륨','4'],[3,'Li','리튬','7'],[4,'Be','베릴륨','9'],[5,'B','붕소','11'],[6,'C','탄소','12'],[7,'N','질소','14'],[8,'O','산소','16'],[9,'F','플루오린','19'],[10,'Ne','네온','20'],
+ [11,'Na','나트륨','23'],[12,'Mg','마그네슘','24'],[13,'Al','알루미늄','27'],[14,'Si','규소','28'],[15,'P','인','31'],[16,'S','황','32'],[17,'Cl','염소','35.5'],[18,'Ar','아르곤','40'],[19,'K','칼륨','39'],[20,'Ca','칼슘','40']];
+function ptHTML(){
+  const pos=z=>z===1?[1,1]:z===2?[1,8]:z<=10?[2,z-2]:z<=18?[3,z-10]:[4,z-18];
+  const fam=z=>[3,11,19].includes(z)?'a1':[4,12,20].includes(z)?'a2':[9,17].includes(z)?'hl':[2,10,18].includes(z)?'ng':z===1?'h':'';
+  const cells=PT.map(([z,s,n,m])=>{const [r,c]=pos(z);return `<div class="pc ${fam(z)}" style="grid-row:${r+1};grid-column:${c}"><i>${z}</i><b class="k">${s}</b><span class="k">${n}</span><small class="k">${m}</small></div>`}).join('');
+  const heads=['1족','2족','13족','14족','15족','16족','17족','18족'].map((g,k)=>`<div class="pg" style="grid-row:1;grid-column:${k+1}">${g}</div>`).join('');
+  return [`<section class="mb"><div class="mh"><b>주기율표</b><span>원자번호 1~20</span></div><div class="mm"><span class="k">수 헬 리 베 붕 탄 질 산 플 네 / 나 마 알 규 인 황 염 아 칼 칼</span></div>
+  <div class="ptg">${heads}${cells}</div>
+  <div class="plg"><span class="a1">알칼리금속</span><span class="a2">알칼리토금속</span><span class="hl">할로젠</span><span class="ng">비활성기체</span></div>
+  <p class="mn">원자번호 · <b>기호</b> · 이름 · 원자량 순서예요. 원자량은 시험에 자주 쓰는 값(Cl 35.5)이에요.</p></section>`];
+}
+let memoPen=null;
+function renderMemo(){
+  if(memoPen===null){memoPen=INK.on;if(!INK.on)INK.toggle()}
+  const bl=memoId==='haz'?hazHTML():ptHTML();
+  app.innerHTML=`<div class="sbar"><div class="in"><button class="ib" data-a="mleave" aria-label="나가기">${IC.exit}</button>
+  <div class="mtab">${Object.entries(MEMOS).map(([k,t])=>`<button class="pill ${k===memoId?'on':''}" data-mo="${k}">${k==='haz'?'1~6류 표':'주기율표'}</button>`).join('')}</div>
+  <button class="pill ${memoHide?'on':''}" data-a="mhide" style="margin-left:auto">${memoHide?'가리기 ON':'가리기'}</button><button class="ib pen ${INK.on?'on':''}" data-a="pen" aria-label="펜슬 필기">${IC.pen}</button></div>
+  <div class="meta"><b>${MEMOS[memoId]}</b> · 왼쪽 표 보고 오른쪽 빈칸에 펜슬로 채우기${memoHide?' · 가린 칸을 누르면 보여요':''}</div></div>
+  <main class="wrap memo ${memoHide?'hid':''}"><div class="mpair mlab"><div>📘 정답 표</div><div>✍️ 빈칸 · 펜슬로 채우기 (아래 휴지통 = 전체 지우기)</div></div>
+  ${bl.map((b,i)=>`<div class="mpair"><div class="mfull">${b}</div><div class="mblank" data-ink="${memoId}${i}">${b}</div></div>`).join('')}</main>`;
+  document.body.classList.add('solving');layoutVars();document.documentElement.style.setProperty('--fth','0px');
+  INK.attach('MK|'+memoId);
+  let last=Date.now();timerId=setInterval(()=>{const n=Date.now(),dt=(n-last)/1000;last=n;if(document.hidden||dt<=0||dt>=15)return;const td=today();S.tsec=S.tsec||{};S.tsec[td]=(S.tsec[td]||0)+dt;if((n/1000|0)%10===0)save()},1000);
+}
+document.addEventListener('click',e=>{if(view!=='memo')return;const k=e.target.closest('.memo.hid .mfull .pc')||e.target.closest('.memo.hid .mfull .k');if(k)k.classList.toggle('rv')});
+function memoCards(){return H.id!=='wmh'?'':`<h3>암기 깜지</h3><div class="tiles mcard">
+  <button class="tile" data-memo="haz">${IC.list}<b>위험물 1~6류 표</b><span>유별·지정수량·품명 보면서 깜지</span></button>
+  <button class="tile" data-memo="pt">${IC.grad}<b>주기율표 1~20번</b><span>기호·이름·원자량 보면서 깜지</span></button></div>`}
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-close]');if(!b)return;
@@ -683,6 +801,10 @@ document.addEventListener('click',e=>{
   if(b.dataset.close&&b.tagName==='BUTTON')return close();
   const d=b.dataset,s=S.sess;
   if(d.tab){view=d.tab;return render()}
+  if(d.memo){memoId=d.memo;memoHide=false;view='memo';return render()}
+  if(d.mo){memoId=d.mo;render();return scrollTo(0,0)}
+  if(d.a==='mleave'){if(memoPen===false&&INK.on)INK.toggle();memoPen=null;view='subj';return render()}
+  if(d.a==='mhide'){memoHide=!memoHide;return render()}
   if(d.r){selRound=d.r;return render()}
   if(d.go){const R=ROUNDS.find(R=>R.key===selRound);return start(`${R.y}년 ${R.r}회`,R.qs.map(q=>q.id),d.go,{key:R.key})}
   if(d.s!==undefined&&d.m){const k=+d.s,all=Object.values(Q).filter(q=>q.s===k);
