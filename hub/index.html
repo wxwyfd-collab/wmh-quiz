@@ -179,7 +179,7 @@ nav.tab button svg{width:26px;height:26px}nav.tab button.on{color:var(--blue);fo
 .qtext th,.qtext td,.exp th,.exp td,.xpb th,.xpb td,.qb th,.qb td{border:1px solid var(--line);padding:5px 8px;text-align:center}
 .qtext th,.exp th,.xpb th,.qb th{background:var(--bg3)}
 .hbk{border:0;background:none;color:var(--ink);font-size:30px;line-height:1;padding:0 8px 4px 0;margin-left:-4px;cursor:pointer}
-.pk{min-height:100vh;background:var(--bg)}.pkh{text-align:center;font-weight:800;font-size:20px;padding:18px 0 10px;background:var(--bg2)}
+.pk{min-height:100vh;background:var(--bg)}.pkh{position:relative;text-align:center;font-weight:800;font-size:20px;padding:18px 0 10px;background:var(--bg2)}
 .pkt{display:flex;gap:6px;overflow-x:auto;background:var(--bg2);border-bottom:1px solid var(--line);padding:0 12px}.pkt button{flex:none;border:0;background:none;font-size:17px;font-weight:700;color:var(--mute);padding:12px 14px;border-bottom:3px solid transparent}.pkt button.on{color:var(--ink);border-color:var(--ink)}
 .pkw{max-width:760px;margin:0 auto;padding:20px 16px 40px}.pks{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:999px;padding:12px 18px;background:var(--bg2);color:var(--mute)}.pks input{flex:1;border:0;outline:0;background:none;font-size:16px;color:var(--ink)}
 .pkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:20px}
@@ -1004,7 +1004,7 @@ function picker(){
   const list=Object.values(HUBS).filter(h=>(PCAT==='전체'||h.cat===PCAT)&&(!PQ||h.name.includes(PQ)));
   const ptime=h=>{try{const s=JSON.parse(localStorage.getItem(h.key)||'null');return s&&s.tsec?Object.values(s.tsec).reduce((a,b)=>a+b,0):0}catch(e){return 0}};
   const prog=h=>{try{const s=JSON.parse(localStorage.getItem(h.key)||'null');return s&&s.ans?Object.keys(s.ans).length:0}catch(e){return 0}};
-  app.innerHTML=`<div class="pk"><header class="pkh">종목선택</header><nav class="pkt">${cats.map(c=>`<button class="${c===PCAT?'on':''}" data-pc="${c}">${c}</button>`).join('')}</nav>
+  app.innerHTML=`<div class="pk"><header class="pkh">종목선택<a href="../planner/" style="position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:14px;font-weight:800;color:var(--blue);background:var(--blue2);border-radius:999px;padding:6px 12px;text-decoration:none">📅 플래너</a></header><nav class="pkt">${cats.map(c=>`<button class="${c===PCAT?'on':''}" data-pc="${c}">${c}</button>`).join('')}</nav>
   <main class="pkw"><label class="pks"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="pkq" placeholder="원하는 종목을 검색해 보세요." value="${esc(PQ)}"></label>
   <div class="pkg">${list.map(h=>{const n=prog(h);return `<div class="pkc"><div class="pkn"><b>${h.name}</b><i>${n||ptime(h)?'📘':'🔒'}</i></div><p>${h.tag}<br>${h.nr}개 회차 · ${h.nq.toLocaleString()}문항</p>${n||ptime(h)>=60?`<div class="pkp"><i style="width:${Math.min(100,n/h.nq*100)}%"></i></div><small>${n.toLocaleString()}문제 풀었어요${ptime(h)>=60?' · 공부 '+hrs(ptime(h)):''}</small>`:'<small>&nbsp;</small>'}<button data-pick="${h.id}">학습하기</button></div>`}).join('')||'<p class="pke">검색 결과가 없어요</p>'}</div></main></div>`;
   const q=document.getElementById('pkq');q.oninput=()=>{PQ=q.value.trim();const p=q.selectionStart;picker();const n=document.getElementById('pkq');n.focus();n.setSelectionRange(p,p)};
