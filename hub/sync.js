@@ -39,6 +39,9 @@ function merge(a,b){
   for(const d in (older.days||{}))n.days[d]=Math.max(n.days[d]||0,older.days[d]);
   for(const d in (older.tsec||{}))n.tsec[d]=Math.max(n.tsec[d]||0,older.tsec[d]);
   n.runs=Math.max(n.runs||0,older.runs||0);
+  n.mockDel=Object.assign({},older.mockDel||{},n.mockDel||{});
+  {const by={};for(const m of (older.mocks||[]).concat(n.mocks||[])){const o=by[m.id];if(!o)by[m.id]=JSON.parse(JSON.stringify(m));else{const k=x=>x.date+'|'+x.score+'|'+Math.round(x.time||0),seen=new Set((o.res||[]).map(k));(m.res||[]).forEach(x=>{if(!seen.has(k(x))){o.res.push(x);seen.add(k(x))}})}}
+   n.mocks=Object.values(by).filter(m=>!n.mockDel[m.id]).sort((a,b)=>a.id-b.id)}
   if(!n.exam&&older.exam)n.exam=older.exam;
   n.ts=Math.max(a.ts||0,b.ts||0);
   return n;

@@ -153,6 +153,10 @@ nav.tab button svg{width:26px;height:26px}nav.tab button.on{color:var(--blue);fo
 .pc.a1,.plg .a1{background:#ffe1e1}.pc.a2,.plg .a2{background:#ffeccc}.pc.hl,.plg .hl{background:#e1f6df}.pc.ng,.plg .ng{background:#e3ecff}.pc.h{background:#f4f4f4}
 :root:not([data-theme=light]) .pc{background:var(--bg3)}
 .plg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:13px;font-weight:700}.plg span{padding:3px 10px;border-radius:999px;color:#222}
+.mkc{position:relative}.mkt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mkt b{font-size:20px;font-weight:800}
+.mks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.mks div{background:var(--bg3);border-radius:12px;padding:10px;text-align:center}.mks span{display:block;font-size:13px;color:var(--mute)}.mks b{font-size:19px;font-weight:800}
+.mkh{margin-top:10px;display:grid;gap:4px}.mkh div{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:6px}.mkh div span:nth-child(2){flex:1;text-align:right}.mkh b{font-size:14px;white-space:nowrap}
+.mkd{display:block;margin-top:8px;color:var(--mute);font-size:12px}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:120px;margin-top:8px}
 .week div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:13px;color:var(--mute)}
 .week i{width:70%;background:var(--blue);border-radius:6px 6px 2px 2px;min-height:3px;margin:4px 0}
@@ -484,6 +488,7 @@ function render(){
   if(view==='home')h+=homeV();
   if(view==='round')h+=roundV();
   if(view==='subj')h+=subjV();
+  if(view==='mock')h+=mockV();
   if(view==='wrong')h+=wrongV();
   if(view==='rec')h+=recV();
   app.innerHTML=h+'</main>'+tabbar();
@@ -521,7 +526,7 @@ function homeV(){
   <h3>바로 풀기</h3><div class="tiles">
   <button class="tile" data-a="unsolved">${IC.list}<b>안 푼 문제</b><span>아직 안 푼 문제 20개를 연습모드로</span></button>
   <button class="tile" data-a="wrongp">${IC.note}<b>틀린 문제</b><span>시험·실전에서 틀린 문제를 연습모드로</span></button>
-  <button class="tile" data-a="mock">${IC.grad}<b>모의고사</b><span>과목별 ${PER}문항 무작위, 실전모드 ${hm(REAL_MIN)}</span></button></div>`;
+  <button class="tile" data-a="mock">${IC.grad}<b>모의고사</b><span>연도 골라 만들고 1회·2회 회차별로 기록</span></button></div>`;
 }
 function roundV(){
   if(year===null)year=YEARS[0];
@@ -564,7 +569,7 @@ function recV(){
   {const hs=[];for(let k=6;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);hs.push([['일','월','화','수','목','금','토'][d.getDay()],(S.tsec||{})[dkey(d)]||0])}const mh=Math.max(1800,...hs.map(x=>x[1]));
   h+=`<h3>최근 7일 공부 시간</h3><div class="card"><div class="week">${hs.map(([l,v])=>`<div><span>${v?hrs(v):0}</span><i style="height:${v/mh*80}%"></i>${l}</div>`).join('')}</div></div>`}
   h+=`<h3>과목별 정답률</h3><div class="card">`+SUBJ.map((n,k)=>{const d=Object.keys(S.ans).filter(i=>Q[i]&&Q[i].s===k),ok=d.filter(i=>S.ans[i].ok).length,r=d.length?Math.round(ok/d.length*100):0;return `<div class="srow" style="margin-top:${k?12:0}px"><span>${n}</span><div class="bar2"><i class="${r<40&&d.length?'low':''}" style="width:${r}%"></i></div><em>${r}%</em></div>`}).join('')+'</div>';
-  h+=`<h3>기기 동기화</h3>${SYNC.card()}<h3>기록 백업</h3><div class="bkrow"><button class="bko" data-a="bk">기록 내보내기</button><button class="bko" data-a="rs">기록 불러오기</button></div><p class="bkn">풀이 기록은 이 브라우저에만 저장돼요. 기록이 사라지면 내보낸 코드로 되살리세요.</p><p class="bkn" style="margin-top:4px">앱 버전: 펜 v3 (12/28)</p><h3>제출 기록</h3>`;
+  h+=`<h3>기기 동기화</h3>${SYNC.card()}<h3>기록 백업</h3><div class="bkrow"><button class="bko" data-a="bk">기록 내보내기</button><button class="bko" data-a="rs">기록 불러오기</button></div><p class="bkn">풀이 기록은 이 브라우저에만 저장돼요. 기록이 사라지면 내보낸 코드로 되살리세요.</p><p class="bkn" style="margin-top:4px">앱 버전: 모의고사 v1 (12/28)</p><h3>제출 기록</h3>`;
   if(!S.hist.length)return h+`<div class="card empty"><b>제출 기록이 없어요</b><span>시험모드·실전모드로 풀고 풀이종료를 누르면 점수가 남아요.</span></div>`;
   return h+'<div class="list">'+S.hist.slice().reverse().slice(0,60).map(x=>`<div class="li"><div class="t"><span>${x.date} · ${x.mode}</span><span>${fmt(x.time)}</span></div><div class="q" style="display:flex;justify-content:space-between;gap:10px"><b>${esc(x.title)}</b><span style="font-weight:800;color:${x.pass?'var(--ok)':'var(--bad)'}">${x.score}점</span></div><div style="color:var(--mute);font-size:14px">${x.sub.map((s,k)=>SUBJ[k].slice(0,4)+' '+s).join(' · ')}</div></div>`).join('')+'</div>';
 }
@@ -652,6 +657,7 @@ function finish(){
   const pass=used.length?(used.every(x=>x>=40)&&used.reduce((a,b)=>a+b,0)/used.length>=60):false;
   const res={title:s.title,mode:{p:'연습모드',t:'시험모드',r:'실전모드'}[s.mode],score,ok,total:ids.length,answered,sub:subS.map(x=>x===null?'-':x),pass,full,time:s.el,date:today().slice(5).replace('-','/'),key:s.key,ids,pick:s.pick};
   S.hist.push({title:res.title,mode:res.mode,score,sub:res.sub,pass,time:s.el,date:res.date,key:s.key});
+  if(s.key&&String(s.key).startsWith('mock-')){const m=(S.mocks||[]).find(m=>'mock-'+m.id===s.key);if(m){m.res=m.res||[];m.res.push({score,pass,sub:res.sub,time:s.el,date:res.date,mode:res.mode})}}
   if(S.hist.length>200)S.hist=S.hist.slice(-200);
   res.m=s.mode;if(s.sk&&S.saved)delete S.saved[s.sk];
   S.last=res;S.sess=null;save();view='result';render();
@@ -794,6 +800,32 @@ function memoCards(){return H.id!=='wmh'?'':`<h3>암기 깜지</h3><div class="t
   <button class="tile" data-memo="haz">${IC.list}<b>위험물 1~6류 표</b><span>유별·지정수량·품명 보면서 깜지</span></button>
   <button class="tile" data-memo="pt">${IC.grad}<b>주기율표 1~20번</b><span>기호·이름·원자량 보면서 깜지</span></button></div>`}
 
+/* ---------- 모의고사: 연도 골라 만들고, 1회·2회… 회차마다 기록 ---------- */
+function mockList(){const del=S.mockDel||{};return (S.mocks||[]).filter(m=>!del[m.id]).sort((a,b)=>a.no-b.no)}
+function mockV(){
+  if(!S.myr)S.myr=[YEARS[YEARS.length-1],YEARS[0]];
+  const opt=v=>YEARS.slice().reverse().map(y=>`<option value="${y}" ${y===v?'selected':''}>${y}년</option>`).join('');
+  const pool=Object.values(Q).filter(q=>q.y>=S.myr[0]&&q.y<=S.myr[1]).length,L=mockList(),nx=L.reduce((a,m)=>Math.max(a,m.no),0)+1;
+  let h=`<h3>모의고사 만들기</h3><div class="card"><div class="yrsel" style="margin-top:0"><span>출제할<br>연도 선택</span><label class="ysel">${IC.cal}<select id="mf" aria-label="시작 연도">${opt(S.myr[0])}</select></label><b>~</b><label class="ysel">${IC.cal}<select id="mt" aria-label="끝 연도">${opt(S.myr[1])}</select></label></div>
+  <p class="hint">${S.myr[0]===S.myr[1]?S.myr[0]+'년':S.myr[0]+'~'+S.myr[1]+'년'} 기출 ${pool.toLocaleString()}문항에서 과목별 ${PER}문항씩, 총 ${NS*PER}문항을 뽑아요. 앞 모의고사에 나온 문제는 되도록 빼고 뽑아요.</p>
+  <button class="wide" data-a="mknew" style="margin-top:12px">모의고사 ${nx}회 만들기</button></div><h3>내 모의고사 (${L.length})</h3>`;
+  if(!L.length)return h+`<div class="card empty"><b>아직 만든 모의고사가 없어요</b><span>연도를 고르고 만들기를 누르면 모의고사 1회가 생겨요.</span></div>`;
+  return h+'<div class="list">'+L.slice().reverse().map(m=>{const r=m.res||[],best=r.length?Math.max(...r.map(x=>x.score)):null,last=r[r.length-1];
+    const yr=m.yr[0]===m.yr[1]?m.yr[0]+'년':m.yr[0]+'~'+m.yr[1]+'년',ing=['r','t'].some(md=>{const k=md+'|mock-'+m.id;return (S.sess&&S.sess.sk===k)||(S.saved||{})[k]});
+    return `<div class="card mkc"><div class="mkt"><b>모의고사 ${m.no}회</b><div class="tags"><i>${yr}</i><i class="g">${m.ids.length}문항</i>${ing?'<i class="ing">풀이중</i>':''}</div></div>
+    <div class="mks"><div><span>응시</span><b>${r.length}회</b></div><div><span>최고</span><b>${best===null?'-':best+'점'}</b></div><div><span>최근</span><b style="color:${last?(last.pass?'var(--ok)':'var(--bad)'):'inherit'}">${last?last.score+'점':'-'}</b></div></div>
+    ${r.length?`<div class="mkh">${r.slice(-5).reverse().map(x=>`<div><span>${x.date} · ${x.mode}</span><span>${x.sub.map((v,k)=>SUBJ[k].slice(0,4)+' '+v).join(' · ')}</span><b style="color:${x.pass?'var(--ok)':'var(--bad)'}">${x.score}점 ${x.pass?'합격':'불합격'}</b></div>`).join('')}</div>`:''}
+    <div class="btns" style="margin-top:12px"><button class="btn pri" data-mg="${m.id}" data-md="r">실전모드 ${hm(REAL_MIN)}</button><button class="btn" data-mg="${m.id}" data-md="t">시험모드</button><button class="btn" data-mdel="${m.id}" style="margin-left:auto;color:var(--bad)">삭제</button></div>
+    <small class="mkd">${m.date} 만듦</small></div>`}).join('')+'</div>';
+}
+function mockNew(){
+  const [a,b]=S.myr,used=new Set(mockList().flatMap(m=>m.ids)),ids=[];
+  for(const k of SIDX){const c=Object.values(Q).filter(q=>q.s===k&&q.y>=a&&q.y<=b).map(q=>q.id);
+    if(c.length<PER)return toast(`${SUBJ[k]} 문제가 ${c.length}개뿐이에요. 연도를 넓혀주세요`);
+    ids.push(...shuffle(c.filter(i=>!used.has(i))).concat(shuffle(c.filter(i=>used.has(i)))).slice(0,PER))}
+  const L=mockList(),m={id:Date.now(),no:L.reduce((x,m)=>Math.max(x,m.no),0)+1,yr:[a,b],ids,date:today().replace(/-/g,'.'),res:[]};
+  S.mocks=(S.mocks||[]).concat([m]);save();render();toast(`모의고사 ${m.no}회를 만들었어요`);
+}
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-close]');if(!b)return;
@@ -801,6 +833,8 @@ document.addEventListener('click',e=>{
   if(b.dataset.close&&b.tagName==='BUTTON')return close();
   const d=b.dataset,s=S.sess;
   if(d.tab){view=d.tab;return render()}
+  if(d.mg){const m=mockList().find(m=>m.id==d.mg);if(m)return start(`모의고사 ${m.no}회`,m.ids,d.md,{key:'mock-'+m.id});return}
+  if(d.mdel){const m=mockList().find(m=>m.id==d.mdel);if(!m)return;pend=m.id;return modal(`<h4>모의고사 ${m.no}회를 지울까요?</h4><p>이 모의고사 문제 구성과 응시 기록 ${(m.res||[]).length}개가 지워져요. 틀린 문제·풀이 기록은 그대로 남아요.</p><div class="btns"><button class="btn pri" data-a="mdelok" style="background:var(--bad)">삭제</button><button class="btn" data-close="1">취소</button></div>`)}
   if(d.memo){memoId=d.memo;memoHide=false;view='memo';return render()}
   if(d.mo){memoId=d.mo;render();return scrollTo(0,0)}
   if(d.a==='mleave'){if(memoPen===false&&INK.on)INK.toggle();memoPen=null;view='subj';return render()}
@@ -836,7 +870,9 @@ document.addEventListener('click',e=>{
     case 'wallok':wlist(wtab).forEach(i=>{delete S.wrong[i];delete S.wdate[i]});save();close();return render();
     case 'wgo':if(S.sess){view='solve';return render()}return start(SUBJ[wtab]+' 틀린문제',wlist(wtab),'p');
     case 'markp':return start('북마크',Object.keys(S.marks).filter(i=>Q[i]),'p');
-    case 'mock':return start('모의고사',SIDX.flatMap(k=>shuffle(Object.values(Q).filter(q=>q.s===k)).slice(0,PER).map(q=>q.id)),'r');
+    case 'mock':view='mock';render();return scrollTo(0,0);
+    case 'mknew':return mockNew();
+    case 'mdelok':{const id=pend;pend=null;S.mockDel=S.mockDel||{};S.mockDel[id]=1;S.mocks=(S.mocks||[]).filter(m=>m.id!=id);['r','t'].forEach(md=>{const k=md+'|mock-'+id;if(S.saved)delete S.saved[k];if(S.sess&&S.sess.sk===k)S.sess=null});save();close();return render()}
     case 'resume':view='solve';return render();
     case 'drop':modal(`<h4>풀이를 그만둘까요?</h4><p>지금까지 고른 답은 채점되지 않아요.</p><div class="btns"><button class="btn pri" data-a="dropok">그만두기</button><button class="btn" data-close="1">계속하기</button></div>`);return;
     case 'dropok':S.sess=null;save();close();view='home';return render();
@@ -865,7 +901,7 @@ document.addEventListener('click',e=>{
     case 'prev':s.i--;save();return renderSolve();
     case 'next':if(s.i<s.ids.length-1){s.i++;save();return renderSolve()}if(s.mode==='v'){S.sess=null;save();view='result';return render()}b.dataset.a='end';return b.click();
     case 'revw':case 'reva':{const r=S.last,ids=d.a==='revw'?r.ids.filter(i=>r.pick[i]!==Q[i].a):r.ids;stash();S.sess={title:r.title+' 다시보기',ids,mode:'v',src:r.m||'t',i:0,pick:r.pick,show:{},el:0,limit:0};view='solve';return render()}
-    case 'gohome':view='home';return render();
+    case 'gohome':view=S.last&&String(S.last.key||'').startsWith('mock-')?'mock':'home';return render();
     case 'retry':{const r=S.last;return start(r.title+' 틀린 문제',r.ids.filter(i=>Q[i]&&r.pick[i]!==Q[i].a),'p')}
     case 'bk':modal(`<h4>기록 백업</h4><p>아래 코드를 복사해서 메모장에 보관하세요. 기록이 사라지면 '백업 불러오기'에 붙여넣으면 돼요.</p><textarea id="bt" readonly>${esc(JSON.stringify(S))}</textarea><div class="btns"><button class="btn pri" data-a="bkcopy">복사</button><button class="btn" data-close="1">닫기</button></div>`);return;
     case 'bkcopy':{const t=$('#bt');const f=()=>{t.select();try{document.execCommand('copy');toast('복사했어요')}catch(e){toast('코드를 길게 눌러 복사하세요')}};try{navigator.clipboard.writeText(t.value).then(()=>toast('복사했어요'),f)}catch(e){f()}return}
@@ -873,7 +909,7 @@ document.addEventListener('click',e=>{
     case 'rsok':try{const o=JSON.parse($('#ri').value.trim());if(!o||typeof o!=='object'||!o.ans)throw 0;S=Object.assign({ans:{},wrong:{},wdate:{},marks:{},hist:[],exam:'',sess:null,days:{},yr:H.yr.slice()},o);save();close();render();toast('기록을 불러왔어요')}catch(e){toast('백업 코드가 올바르지 않아요')}return;
   }
 });
-document.addEventListener('change',e=>{if(e.target.id==='yf'||e.target.id==='yt'){let a=+$('#yf').value,b=+$('#yt').value;if(a>b)[a,b]=[b,a];S.yr=[a,b];save();render()}});
+document.addEventListener('change',e=>{if(e.target.id==='mf'||e.target.id==='mt'){let a=+$('#mf').value,b=+$('#mt').value;if(a>b)[a,b]=[b,a];S.myr=[a,b];save();return render()}if(e.target.id==='yf'||e.target.id==='yt'){let a=+$('#yf').value,b=+$('#yt').value;if(a>b)[a,b]=[b,a];S.yr=[a,b];save();render()}});
 /* ---------- 시험지 모드 선택 · CBT 화면 ---------- */
 let CB={cbt:true,fs:0,cols:0};try{Object.assign(CB,JSON.parse(localStorage.getItem('wmh-cbt')||'{}'))}catch(e){}
 const saveCB=()=>{try{localStorage.setItem('wmh-cbt',JSON.stringify(CB))}catch(e){}};
