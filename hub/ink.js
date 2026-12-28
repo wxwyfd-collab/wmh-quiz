@@ -73,11 +73,21 @@ function drawStroke(c,s,o,pred){
   c.restore();
 }
 /* 손떨림 보정: 새 점을 직전 점 쪽으로 살짝 당김 (마지막 점은 펜을 뗄 때 정확히 붙임) */
-const SM=.6;
+const SM=.72;
 function smoothPush(arr,x,y,pr){
   const L=arr.length;
   if(L){const px=arr[L-3],py=arr[L-2];if(Math.abs(px-x)<.4&&Math.abs(py-y)<.4)return false;x=px+(x-px)*SM;y=py+(y-py)*SM}
   arr.push(+x.toFixed(1),+y.toFixed(1),+pr.toFixed(2));return true;
+}
+/* 지금 쓰는 획: 새로 들어온 점 구간만 바로 그림 (다음 화면 프레임을 안 기다려서 펜 끝에 딱 붙음) */
+function liveDraw(c,s,o){
+  const p=s.p,n=p.length/3;if(n<2)return;
+  c.setTransform(DPR,0,0,DPR,0,0);c.save();if(o)c.translate(o.x,o.y);
+  c.lineCap='round';c.lineJoin='round';c.strokeStyle=colorOf(s.c);c.lineWidth=s.w*.85;c.beginPath();
+  for(let i=s._k||1;i<n;i++){const j=i*3;
+    if(i===1){c.moveTo(p[0],p[1]);c.lineTo((p[0]+p[3])/2,(p[1]+p[4])/2)}
+    else{c.moveTo((p[j-6]+p[j-3])/2,(p[j-5]+p[j-2])/2);c.quadraticCurveTo(p[j-3],p[j-2],(p[j-3]+p[j])/2,(p[j-2]+p[j+1])/2)}}
+  c.stroke();c.restore();s._k=n;
 }
 function rebuild(){
   bctx.setTransform(DPR,0,0,DPR,0,0);bctx.clearRect(0,0,W,H);
@@ -133,18 +143,18 @@ document.addEventListener('pointerdown',e=>{
   const an=e.target.closest('[data-ink]');
   st.cur={c:tool==='erase'?'erase':tool==='hl'?'hl':st.color,w:tool==='hl'?18:2.6,p:[]};if(an)st.cur.a=an.dataset.ink;
   try{e.target.releasePointerCapture&&e.target.releasePointerCapture(e.pointerId)}catch(_){}
-  addPts(e);frame(paint);
+  addPts(e);paint();
   e.preventDefault();
 },{passive:false});
 document.addEventListener('pointermove',e=>{
   if(e.pointerId!==pid)return;
   addPts(e);
-  if(st.cur.c!=='erase'){st.pred=e.getPredictedEvents?e.getPredictedEvents().slice(-2).map(v=>[v.clientX,v.clientY]):null;frame(paint)}
+  if(st.cur.c==='hl')frame(paint);else if(st.cur.c!=='erase'){const o=origin(st.cur.a);if(o)liveDraw(ctx,st.cur,o)}
   e.preventDefault();
 },{passive:false});
 function end(e,cancel){
   if(e.pointerId!==pid)return;
-  pid=null;const s=st.cur;st.cur=null;st.pred=null;lastPenUp=Date.now();
+  pid=null;const s=st.cur;st.cur=null;st.pred=null;if(s)delete s._k;lastPenUp=Date.now();
   if(!cancel&&s&&s.c!=='erase'&&s.p.length){const o=origin(s.a)||{x:0,y:0},x=+(e.clientX-o.x).toFixed(1),y=+(e.clientY-o.y).toFixed(1),L=s.p.length;if(Math.abs(s.p[L-3]-x)>.4||Math.abs(s.p[L-2]-y)>.4)s.p.push(x,y,s.p[L-1])}
   const tap=!cancel&&moved<6&&e.timeStamp-downT<350;
   if(s.c==='erase'){if(s.snap){pushUndo(s.snap);dirty.add(st.qid);scheduleSave()}}
