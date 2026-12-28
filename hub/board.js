@@ -21,6 +21,7 @@ pane.innerHTML='<div class="bdbar"></div><div class="bdcv"><canvas></canvas></di
 const barEl=pane.firstChild,wrapEl=pane.lastChild,cv=wrapEl.firstChild;
 const ctx=cv.getContext('2d',{desynchronized:true})||cv.getContext('2d');
 const base=document.createElement('canvas'),bctx=base.getContext('2d');
+base.style.pointerEvents='none';wrapEl.insertBefore(base,cv);
 let W=0,H=0,DPR=1;
 
 const st={key:null,strokes:[],undo:[],cur:null,pid:null,erasing:false,erased:false,loading:0};
@@ -29,32 +30,34 @@ function size(){
   const r=wrapEl.getBoundingClientRect();
   DPR=Math.min(2,window.devicePixelRatio||1);W=Math.max(1,r.width);H=Math.max(1,r.height);
   for(const c of [cv,base]){c.width=Math.round(W*DPR);c.height=Math.round(H*DPR)}
-  cv.style.width=W+'px';cv.style.height=H+'px';
+  for(const c of [cv,base]){c.style.width=W+'px';c.style.height=H+'px'}
   rebuild();
 }
 new ResizeObserver(()=>{if(pane.isConnected&&st.key)size()}).observe(wrapEl);
 
-function drawStroke(c,s){
-  const p=s.p,n=p.length/3;if(!n)return;
-  c.save();c.lineCap='round';c.lineJoin='round';
-  if(s.c==='hl'){
-    c.strokeStyle=colorOf('hl');c.lineWidth=s.w;c.globalCompositeOperation=isLight()?'multiply':'source-over';
-    c.beginPath();c.moveTo(p[0],p[1]);for(let i=1;i<n;i++)c.lineTo(p[i*3],p[i*3+1]);if(n===1)c.lineTo(p[0]+.1,p[1]);c.stroke();
-  }else{
-    c.strokeStyle=c.fillStyle=colorOf(s.c);
-    if(n<3){c.beginPath();c.arc(p[0],p[1],s.w*(.45+p[2]*.6)/2,0,7);c.fill();
-      if(n===2){c.lineWidth=s.w*(.45+p[5]*.6);c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[3],p[4]);c.stroke()}}
-    else{
-      let mx=p[0],my=p[1];
-      for(let i=1;i<n-1;i++){
-        const x=p[i*3],y=p[i*3+1],nx=(x+p[i*3+3])/2,ny=(y+p[i*3+4])/2;
-        c.lineWidth=s.w*(.45+p[i*3+2]*.6);
-        c.beginPath();c.moveTo(mx,my);c.quadraticCurveTo(x,y,nx,ny);c.stroke();mx=nx;my=ny;
-      }
-      c.lineWidth=s.w*(.45+p[n*3-1]*.6);c.beginPath();c.moveTo(mx,my);c.lineTo(p[n*3-3],p[n*3-2]);c.stroke();
-    }
+/* 한 획을 끊김 없는 하나의 곡선으로 그림 (점 사이는 중간점 2차 곡선) → 마디·울퉁불퉁함 없음 */
+function drawStroke(c,s,o,pred){
+  let p=s.p;if(pred&&pred.length)p=p.concat(pred);
+  const n=p.length/3;if(!n)return;
+  c.save();if(o)c.translate(o.x,o.y);c.lineCap='round';c.lineJoin='round';
+  const hl=s.c==='hl',w=hl?s.w:s.w*.85;
+  c.strokeStyle=c.fillStyle=colorOf(s.c);c.lineWidth=w;
+  if(hl)c.globalCompositeOperation=isLight()?'multiply':'source-over';
+  if(n===1){c.beginPath();c.arc(p[0],p[1],w/2,0,7);c.fill()}
+  else{
+    c.beginPath();c.moveTo(p[0],p[1]);
+    if(n===2)c.lineTo(p[3],p[4]);
+    else{for(let i=1;i<n-1;i++){const x=p[i*3],y=p[i*3+1];c.quadraticCurveTo(x,y,(x+p[i*3+3])/2,(y+p[i*3+4])/2)}c.lineTo(p[n*3-3],p[n*3-2])}
+    c.stroke();
   }
   c.restore();
+}
+/* 손떨림 보정: 새 점을 직전 점 쪽으로 살짝 당김 (마지막 점은 펜을 뗄 때 정확히 붙임) */
+const SM=.6;
+function smoothPush(arr,x,y,pr){
+  const L=arr.length;
+  if(L){const px=arr[L-3],py=arr[L-2];if(Math.abs(px-x)<.4&&Math.abs(py-y)<.4)return false;x=px+(x-px)*SM;y=py+(y-py)*SM}
+  arr.push(+x.toFixed(1),+y.toFixed(1),+pr.toFixed(2));return true;
 }
 function rebuild(){
   bctx.setTransform(DPR,0,0,DPR,0,0);bctx.clearRect(0,0,W,H);
@@ -62,8 +65,8 @@ function rebuild(){
   paint();
 }
 function paint(){
-  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(base,0,0);
-  if(st.cur){ctx.setTransform(DPR,0,0,DPR,0,0);drawStroke(ctx,st.cur)}
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+  if(st.cur){ctx.setTransform(DPR,0,0,DPR,0,0);drawStroke(ctx,st.cur,null,st.pred)}
 }
 let raf=0;const frame=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})};
 
@@ -74,9 +77,7 @@ let rect=null;
 function addPts(e){
   const list=(e.getCoalescedEvents&&e.getCoalescedEvents())||[];
   for(const ev of (list.length?list:[e])){
-    const [x,y]=pos(ev,rect),pr=ev.pointerType==='pen'?(ev.pressure||.5):.5,p=st.cur.p,n=p.length;
-    if(n&&Math.abs(p[n-3]-x)<.4&&Math.abs(p[n-2]-y)<.4)continue;
-    p.push(x,y,+pr.toFixed(2));
+    smoothPush(st.cur.p,ev.clientX-rect.left,ev.clientY-rect.top,ev.pointerType==='pen'?(ev.pressure||.5):.5);
   }
 }
 function eraseAt(e){
@@ -98,12 +99,13 @@ wrapEl.addEventListener('pointerdown',e=>{
 wrapEl.addEventListener('pointermove',e=>{
   if(e.pointerId!==st.pid)return;e.preventDefault();
   if(st.erasing)return eraseAt(e);
-  if(st.cur){addPts(e);frame()}
+  if(st.cur){addPts(e);st.pred=e.getPredictedEvents?e.getPredictedEvents().slice(-2).flatMap(v=>[v.clientX-rect.left,v.clientY-rect.top,.5]):null;frame()}
 });
 function end(e){
   if(e.pointerId!==st.pid)return;st.pid=null;
   if(st.erasing){st.erasing=false;if(st.erased){commit();bar()}return}
-  const s=st.cur;st.cur=null;
+  const s=st.cur;st.cur=null;st.pred=null;
+  if(s&&s.p.length&&rect){const x=+(e.clientX-rect.left).toFixed(1),y=+(e.clientY-rect.top).toFixed(1),L=s.p.length;if(Math.abs(s.p[L-3]-x)>.4||Math.abs(s.p[L-2]-y)>.4)s.p.push(x,y,s.p[L-1])}
   if(s&&s.p.length){pushUndo(st.strokes);st.strokes=st.strokes.concat([s]);drawStroke(bctx,s);commit();bar()}
   paint();
 }

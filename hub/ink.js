@@ -36,12 +36,14 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 /* ---------- canvas ---------- */
 const cv=document.createElement('canvas');cv.id='inkcv';
 const ctx=cv.getContext('2d',{desynchronized:true})||cv.getContext('2d');
-const base=document.createElement('canvas'),bctx=base.getContext('2d');
+const base=document.createElement('canvas'),bctx=base.getContext('2d');base.id='inkbase';
+/* 다 쓴 획(base)과 지금 쓰는 획(cv)을 겹친 두 장으로 → 펜 움직일 때 지금 획만 다시 그려서 빠름 */
+base.style.cssText='position:fixed;left:0;top:0;z-index:4;pointer-events:none';
 let W=0,H=0,DPR=1;
 function size(){
   DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;
   for(const c of [cv,base]){c.width=Math.round(W*DPR);c.height=Math.round(H*DPR)}
-  cv.style.width=W+'px';cv.style.height=H+'px';
+  for(const c of [cv,base]){c.style.width=W+'px';c.style.height=H+'px'}
   rebuild();
 }
 /* 좌표: x는 본문(.wrap) 왼쪽 기준, y는 본문 맨 위 기준 → 화면 회전·스크롤에도 위치 유지 */
@@ -53,27 +55,29 @@ function origin(a){
   const r=m.getBoundingClientRect();if(a&&!r.width&&!r.height)return null;
   return {x:r.left,y:r.top};
 }
-function drawStroke(c,s,o){
-  const p=s.p,n=p.length/3;if(!n)return;
-  c.save();c.translate(o.x,o.y);c.lineCap='round';c.lineJoin='round';
-  if(s.c==='hl'){
-    c.strokeStyle=colorOf('hl');c.lineWidth=s.w;c.globalCompositeOperation=isLight()?'multiply':'source-over';
-    c.beginPath();c.moveTo(p[0],p[1]);for(let i=1;i<n;i++)c.lineTo(p[i*3],p[i*3+1]);if(n===1)c.lineTo(p[0]+.1,p[1]);c.stroke();
-  }else{
-    c.strokeStyle=c.fillStyle=colorOf(s.c);
-    if(n<3){c.beginPath();c.arc(p[0],p[1],s.w*(.45+p[2]*.6)/2,0,7);c.fill();
-      if(n===2){c.lineWidth=s.w*(.45+p[5]*.6);c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[3],p[4]);c.stroke()}}
-    else{
-      let mx=p[0],my=p[1];
-      for(let i=1;i<n-1;i++){
-        const x=p[i*3],y=p[i*3+1],nx=(x+p[i*3+3])/2,ny=(y+p[i*3+4])/2;
-        c.lineWidth=s.w*(.45+p[i*3+2]*.6);
-        c.beginPath();c.moveTo(mx,my);c.quadraticCurveTo(x,y,nx,ny);c.stroke();mx=nx;my=ny;
-      }
-      c.lineWidth=s.w*(.45+p[n*3-1]*.6);c.beginPath();c.moveTo(mx,my);c.lineTo(p[n*3-3],p[n*3-2]);c.stroke();
-    }
+/* 한 획을 끊김 없는 하나의 곡선으로 그림 (점 사이는 중간점 2차 곡선) → 마디·울퉁불퉁함 없음 */
+function drawStroke(c,s,o,pred){
+  let p=s.p;if(pred&&pred.length)p=p.concat(pred);
+  const n=p.length/3;if(!n)return;
+  c.save();if(o)c.translate(o.x,o.y);c.lineCap='round';c.lineJoin='round';
+  const hl=s.c==='hl',w=hl?s.w:s.w*.85;
+  c.strokeStyle=c.fillStyle=colorOf(s.c);c.lineWidth=w;
+  if(hl)c.globalCompositeOperation=isLight()?'multiply':'source-over';
+  if(n===1){c.beginPath();c.arc(p[0],p[1],w/2,0,7);c.fill()}
+  else{
+    c.beginPath();c.moveTo(p[0],p[1]);
+    if(n===2)c.lineTo(p[3],p[4]);
+    else{for(let i=1;i<n-1;i++){const x=p[i*3],y=p[i*3+1];c.quadraticCurveTo(x,y,(x+p[i*3+3])/2,(y+p[i*3+4])/2)}c.lineTo(p[n*3-3],p[n*3-2])}
+    c.stroke();
   }
   c.restore();
+}
+/* 손떨림 보정: 새 점을 직전 점 쪽으로 살짝 당김 (마지막 점은 펜을 뗄 때 정확히 붙임) */
+const SM=.6;
+function smoothPush(arr,x,y,pr){
+  const L=arr.length;
+  if(L){const px=arr[L-3],py=arr[L-2];if(Math.abs(px-x)<.4&&Math.abs(py-y)<.4)return false;x=px+(x-px)*SM;y=py+(y-py)*SM}
+  arr.push(+x.toFixed(1),+y.toFixed(1),+pr.toFixed(2));return true;
 }
 function rebuild(){
   bctx.setTransform(DPR,0,0,DPR,0,0);bctx.clearRect(0,0,W,H);
@@ -81,8 +85,8 @@ function rebuild(){
   paint();
 }
 function paint(){
-  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(base,0,0);
-  if(st.cur&&st.cur.c!=='erase'){const o=origin(st.cur.a);if(o){ctx.setTransform(DPR,0,0,DPR,0,0);drawStroke(ctx,st.cur,o)}}
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+  if(st.cur&&st.cur.c!=='erase'){const o=origin(st.cur.a);if(o){ctx.setTransform(DPR,0,0,DPR,0,0);const pr=st.pred&&st.pred.length?st.pred.flatMap(([x,y])=>[x-o.x,y-o.y,.5]):null;drawStroke(ctx,st.cur,o,pr)}}
 }
 let raf=0;const frame=fn=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;fn()})};
 let rebuildRaf=0;
@@ -109,11 +113,9 @@ document.addEventListener('touchmove',e=>{if(pid!==null){e.preventDefault();retu
 function addPts(e){
   const s=st.cur,o=origin(s.a)||{x:0,y:0},list=(e.getCoalescedEvents&&e.getCoalescedEvents())||[e];
   for(const ev of (list.length?list:[e])){
-    const x=+(ev.clientX-o.x).toFixed(1),y=+(ev.clientY-o.y).toFixed(1);
+    const x=ev.clientX-o.x,y=ev.clientY-o.y;
     const pr=ev.pointerType==='pen'?(ev.pressure||.5):.5;
-    const L=s.p.length;
-    if(L&&Math.abs(s.p[L-3]-x)<.4&&Math.abs(s.p[L-2]-y)<.4)continue;
-    s.p.push(x,y,+pr.toFixed(2));
+    if(!smoothPush(s.p,x,y,pr))continue;
     moved=Math.max(moved,Math.hypot(ev.clientX-downX,ev.clientY-downY));
     if(s.c==='erase')eraseAt(ev.clientX,ev.clientY);
   }
@@ -136,12 +138,14 @@ document.addEventListener('pointerdown',e=>{
 },{passive:false});
 document.addEventListener('pointermove',e=>{
   if(e.pointerId!==pid)return;
-  addPts(e);if(st.cur.c!=='erase')frame(paint);
+  addPts(e);
+  if(st.cur.c!=='erase'){st.pred=e.getPredictedEvents?e.getPredictedEvents().slice(-2).map(v=>[v.clientX,v.clientY]):null;frame(paint)}
   e.preventDefault();
 },{passive:false});
 function end(e,cancel){
   if(e.pointerId!==pid)return;
-  pid=null;const s=st.cur;st.cur=null;lastPenUp=Date.now();
+  pid=null;const s=st.cur;st.cur=null;st.pred=null;lastPenUp=Date.now();
+  if(!cancel&&s&&s.c!=='erase'&&s.p.length){const o=origin(s.a)||{x:0,y:0},x=+(e.clientX-o.x).toFixed(1),y=+(e.clientY-o.y).toFixed(1),L=s.p.length;if(Math.abs(s.p[L-3]-x)>.4||Math.abs(s.p[L-2]-y)>.4)s.p.push(x,y,s.p[L-1])}
   const tap=!cancel&&moved<6&&e.timeStamp-downT<350;
   if(s.c==='erase'){if(s.snap){pushUndo(s.snap);dirty.add(st.qid);scheduleSave()}}
   else if(tap){
@@ -193,8 +197,8 @@ try{Object.assign(st,JSON.parse(localStorage.getItem(K('inkpref'))||'{}'))}catch
 /* ---------- public ---------- */
 window.INK={
   attach(qid){
-    if(!cv.isConnected){document.body.appendChild(cv);size()}
-    cv.style.display='';
+    if(!cv.isConnected){document.body.appendChild(base);document.body.appendChild(cv);size()}
+    cv.style.display=base.style.display='';
     document.body.classList.toggle('inking',st.on);
     if(qid!==st.qid){
       flush();st.qid=qid;st.undo=[];
@@ -203,7 +207,7 @@ window.INK={
     }else rebuild();
     bar();
   },
-  detach(){flush();st.qid=null;st.strokes=[];cv.style.display='none';barEl.remove();document.body.classList.remove('inking')},
+  detach(){flush();st.qid=null;st.strokes=[];cv.style.display=base.style.display='none';barEl.remove();document.body.classList.remove('inking')},
   toggle(){st.on=!st.on;savePrefs();document.body.classList.toggle('inking',st.on);bar();return st.on},
   get on(){return st.on},
   has(qid){try{return !!JSON.parse(localStorage.getItem(K('inked'))||'{}')[qid]}catch(e){return false}},
