@@ -274,6 +274,22 @@ nav.tab button.on{color:var(--ink);font-weight:700}nav.tab button.on .e{filter:n
 #lofiHost iframe{width:100%;height:100%;border:0}#lofiHost button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:12px;text-align:center}
 #lofiHost[hidden]{display:none}
 @media(min-width:900px){#lofiHost{bottom:16px;width:260px}.narrow{display:none}}
+.tl{display:flex;flex-direction:column;gap:2px}
+.tb{display:grid;grid-template-columns:104px 24px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;border-left:3px solid var(--dim);font-size:14.5px}
+.tb .tt{color:var(--mute);font-size:12.5px;font-variant-numeric:tabular-nums}
+.tb .nowt{visibility:hidden}.tb.now{background:var(--card2)}.tb.now .nowt{visibility:visible}.tb.now span:nth-child(3){font-weight:700}
+.tb.past{opacity:.45}
+.gbox{display:block;width:100%;text-align:left}.gbox:hover{background:var(--card2)}.gbox b{font-size:15px}.gbox p{margin:8px 0 0;font-size:13.5px;line-height:1.5}
+.rd{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:start;padding:10px 2px;border-bottom:1px solid var(--line)}
+.rd>.tag{margin-top:2px;justify-content:center}
+.rs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.rs button{font-size:12.5px;border:1px solid var(--line);border-radius:6px;padding:5px 9px;color:var(--mute)}
+.rs button em{font-style:normal;opacity:.7;margin-left:2px}
+.rs button.on{background:var(--b-orange);color:var(--t-orange);border-color:transparent}
+.rs button.plan{box-shadow:inset 0 0 0 1.5px var(--t-orange);color:var(--ink)}
+.hc .rest{font-size:11px;color:var(--dim)}
+.wsc{font-size:11.5px;display:flex;flex-direction:column;gap:2px;border-bottom:1px dashed var(--line);padding-bottom:6px;color:var(--mute)}
+.wd.rest{background:color-mix(in srgb,var(--b-green) 45%,var(--card2))}
 </style>
 </head>
 <body>
@@ -292,9 +308,9 @@ const EXAMS=[
  {id:'gas',name:'가스산업기사',key:'wmh-gas-quiz-v1',ck:'wmh-gas-sync'}
 ];
 const WD=['일','월','화','수','목','금','토'];
-let S={items:{},memo:{},q:{},pomo:{},goals:{},road:{},att:{},jobs:{},theme:'dark',ts:0};
+let S={items:{},memo:{},q:{},pomo:{},goals:{},road:{},att:{},jobs:{},vol:{},theme:'dark',ts:0};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
-['items','memo','q','pomo','goals','road','att','jobs'].forEach(k=>S[k]=S[k]||{});
+['items','memo','q','pomo','goals','road','att','jobs','vol'].forEach(k=>S[k]=S[k]||{});
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const save=()=>{S.ts=Date.now();saveLocal();dirty()};
 const pad=n=>String(n).padStart(2,'0');
@@ -313,13 +329,52 @@ const app=document.getElementById('app'),layer=document.getElementById('layer');
 function hubState(ex){try{return JSON.parse(localStorage.getItem(ex.key)||'null')||{}}catch(e){return {}}}
 const WMH=EXAMS[0];
 
+/* =================== 방학 시간표 (주말·공휴일은 쉬는 날) =================== */
+const VAC_START='2026-12-29',ACA=['2027-01-04','2027-01-15'],HOLI=['2027-01-01'];
+const isRest=k=>{const w=pdate(k).getDay();return w===0||w===6||HOLI.includes(k)};
+const isAca=k=>!isRest(k)&&k>=ACA[0]&&k<=ACA[1];
+const BC={wmh:'orange',opic:'blue',fit:'green',etc:'gray',work:'brown',vol:'pink'};
+function sched(k){
+  if(isRest(k))return [['10:00','12:00','🌿','쉬는 날 · 충전','etc'],['13:00','18:00','🤝','봉사 (장소 미정)','vol']];
+  if(k<VAC_START)return [];
+  if(isAca(k))return [['06:00','06:40','🌅','기상 · 준비','etc'],['07:00','16:30','🏢','출근 (아빠 회사) · 16~17시 퇴근','work'],['16:30','17:50','🚌','퇴근 → 학원 이동 · 간단히 요기','etc'],
+    ['18:00','19:30','🗣️','오픽 학원','opic'],['19:30','20:10','🍚','저녁','etc'],['20:10','21:00','💪','헬스 (짧고 굵게)','fit'],['21:10','23:00','🔥','위험물 회독 · 2뽀모','wmh'],['23:10','23:10','🌙','취침','etc']];
+  return [['06:00','06:40','🌅','기상 · 준비','etc'],['07:00','16:30','🏢','출근 (아빠 회사) · 16~17시 퇴근','work'],['17:00','18:00','💪','헬스 + 런닝','fit'],['18:00','18:40','🍚','저녁','etc'],
+    ['18:40','21:30','🔥','위험물 회독 · 3뽀모','wmh'],['21:40','22:40','🗣️','오픽 1시간','opic'],['23:00','23:00','🌙','취침','etc']];
+}
+const tmin=s=>+s.slice(0,2)*60+ +s.slice(3);
+const dayKind=k=>isRest(k)?'🌿 쉬는 날':k<VAC_START?'방학 준비':isAca(k)?'🏢 출근 + 🗣️ 오픽 학원':'🏢 출근하는 날';
+
+/* =================== 위험물 5회독 플랜 =================== */
+const SUBJ=['1과목 일반화학','2과목 화재예방·소화','3과목 성질·취급'],RW=[.3,.24,.18,.15,.13];
+const rk=(r,s)=>!!(S.road['rd|'+r+'|'+s]||{}).v;
+const rdDone=r=>SUBJ.every((_,s)=>rk(r,s));
+function roundPlan(){
+  const end=addD(goals().g1.date,-3),days=[];for(let k=VAC_START;k<=end&&days.length<400;k=addD(k,1))if(!isRest(k))days.push(k);
+  const N=Math.max(days.length,15);let cum=0,at=0;
+  return RW.map((w,r)=>{cum+=w;const to=r===RW.length-1?N:Math.round(cum*N),seg=[];const len=to-at;
+    for(let s=0;s<3;s++){const a=at+Math.floor(len*s/3),b=at+Math.floor(len*(s+1)/3)-1;seg.push({a:days[Math.min(a,days.length-1)]||end,b:days[Math.min(Math.max(a,b),days.length-1)]||end})}
+    const o={r,a:seg[0].a,b:seg[2].b,n:len,seg};at=to;return o});
+}
+function rdNow(){const P=roundPlan(),t=TODAY();let plan=null;
+  P.forEach(o=>o.seg.forEach((g,s)=>{if(!plan&&t<=g.b)plan={r:o.r,s}}));if(!plan)plan={r:4,s:2};
+  let act=null;for(let r=0;r<5&&!act;r++)for(let s=0;s<3&&!act;s++)if(!rk(r,s))act={r,s};
+  const pi=plan.r*3+plan.s,ai=act?act.r*3+act.s:15;return {P,plan,act,gap:ai-pi}}
+
+/* =================== 봉사 32시간 =================== */
+const VOL_GOAL=32;
+const vols=()=>Object.values(S.vol).filter(x=>!x.del).sort((a,b)=>a.d<b.d?1:-1);
+const volH=()=>vols().reduce((a,x)=>a+(+x.h||0),0);
+const volEnd=()=>((S.goals.vol||{}).date)||'2027-02-28';
+function restLeft(){let n=0;for(let k=TODAY();k<=volEnd();k=addD(k,1)){const w=pdate(k).getDay();if(w===0||w===6)n++}return n}
+
 /* =================== 출석 · 결석 페널티 =================== */
 const PENALTY=50;
 function markAtt(){const k=TODAY();if(!(S.att[k]||{}).v){S.att[k]={v:1,u:Date.now()};save();return true}return false}
 const attended=k=>!!(S.att[k]||{}).v;
 function firstDay(){const ks=Object.keys(S.att).filter(attended).sort();return ks[0]||TODAY()}
-function missedDays(){const out=[];let k=firstDay();const t=TODAY();while(k<t){if(!attended(k))out.push(k);k=addD(k,1)}return out}
-function attStreak(){let k=TODAY(),n=0;if(!attended(k))k=addD(k,-1);while(attended(k)){n++;k=addD(k,-1)}return n}
+function missedDays(){const out=[];let k=firstDay();const t=TODAY();while(k<t){if(!attended(k)&&!isRest(k))out.push(k);k=addD(k,1)}return out}
+function attStreak(){return streak(attended)}
 
 /* =================== 일일 퀘스트 =================== */
 const QUESTS=[
@@ -334,7 +389,8 @@ const qDone=(k,q)=>qv(k,q.id)>=q.goal;
 const allDone=k=>QUESTS.every(q=>qDone(k,q));
 function setQ(id,v){const k=TODAY(),was=allDone(k),r=S.q[k]=Object.assign({},S.q[k]||{});r[id==='wmh'?'wmhx':id]=Math.max(0,v);r.u=Date.now();save();
   if(!was&&allDone(k)){render();fx('🏆','오늘 퀘스트 올클리어','보너스 +50 XP');return true}return false}
-function streak(test){let k=TODAY(),n=0;if(!test(k))k=addD(k,-1);while(test(k)){n++;k=addD(k,-1)}return n}
+/* 쉬는 날은 안 해도 연속 기록이 안 끊겨요 */
+function streak(test){let k=TODAY(),n=0,g=0;if(!test(k))k=addD(k,-1);while(g++<800){if(test(k))n++;else if(!isRest(k))break;k=addD(k,-1)}return n}
 const pomoN=k=>(S.pomo[k]||{}).n||0;
 
 /* =================== 로드맵 =================== */
@@ -398,6 +454,8 @@ function xpInfo(){
   ROADS.forEach(r=>r.nodes.forEach(n=>{if(n.tasks)n.tasks.forEach((_,i)=>{if(tk(n,i))earn+=20});if(nodeProg(n).clr)earn+=100}));
   EXAMS.forEach(ex=>{const A=hubState(ex).ans||{};for(const i in A)earn+=A[i].ok?3:2});
   jobs().forEach(j=>{for(let i=0;i<jobSteps(j).length;i++)if(jobDone(j,i))earn+=100});
+  for(let r=0;r<5;r++){SUBJ.forEach((_,s)=>{if(rk(r,s))earn+=40});if(rdDone(r))earn+=100}
+  earn+=Math.round(volH()*10);
   const pen=missedDays().length*PENALTY,xp=Math.max(0,earn-pen);
   let lv=1,need=150,base=0;while(xp>=base+need){base+=need;lv++;need=150+lv*50}
   return {earn,pen,xp,lv,cur:xp-base,need};
@@ -558,14 +616,14 @@ function sidebar(){const X=xpInfo();
   <div class="sl">빠른 실행</div>${quickList()}</aside>`}
 function quickList(){const w=qv(TODAY(),'water');
   return `<div class="quick"><button class="qk" data-a="newtodo"><span class="e">📝</span>새 할 일</button><button class="qk" data-a="qstart"><span class="e">▶️</span>50분 집중 시작<small>${P.run?mmss(pLeft()):''}</small></button>
-  <button class="qk" data-a="cup"><span class="e">💧</span>물 한 컵<small>${w/1000}L</small></button><button class="qk" data-a="lofi"><span class="e">🎧</span>로파이 틀기</button><button class="qk" data-a="q:run"><span class="e">🏃</span>런닝 기록</button></div>`}
+  <button class="qk" data-a="cup"><span class="e">💧</span>물 한 컵<small>${w/1000}L</small></button><button class="qk" data-a="lofi"><span class="e">🎧</span>로파이 틀기</button><button class="qk" data-a="q:run"><span class="e">🏃</span>런닝 기록</button><button class="qk" data-a="vol"><span class="e">🤝</span>봉사 기록<small>${volH()}/${VOL_GOAL}h</small></button></div>`}
 function meBox(){const X=xpInfo(),b=bestJob(),miss=missedDays().length;
   return `<div class="box"><div class="me"><div class="av">${b?splitF(jobForm(b))[0]:'🥚'}</div><div style="flex:1"><div><b class="lv">Lv.${X.lv}</b><span class="ttl">${title(X.lv)}</span></div><div class="xp"><i style="width:${X.cur/X.need*100}%"></i></div><small>${X.cur} / ${X.need} XP · 누적 ${X.xp.toLocaleString()}</small></div></div>
   <div class="st3"><div><b>${attStreak()}일</b><small>🔥 연속 출석</small></div><div><b>${hrs(pomoN(TODAY())*FOCUS)}</b><small>🍅 오늘 집중</small></div><div class="${miss?'neg':''}"><b>${miss?'−'+(miss*PENALTY):'0'}</b><small>😢 결석 ${miss}일</small></div></div></div>`}
 function ddBtns(){const G=goals(),t=TODAY();return `<div class="dds"><button data-a="goal:g1"><span class="tag orange">${esc(G.g1.name)}</span><b>${ddTxt(diffDays(t,G.g1.date))}</b></button><button data-a="goal:g2"><span class="tag yellow">${esc(G.g2.name)}</span><b>${ddTxt(diffDays(t,G.g2.date))}</b></button></div>`}
 function habitGrid(ws){const t=TODAY(),days=[...Array(7)].map((_,i)=>addD(ws,i)),fd=firstDay();
   return `<div class="hab"><div class="hg hd"><span style="text-align:left">습관</span>${days.map(k=>{const d=pdate(k);return `<span class="${k===t?'td':''}">${WD[d.getDay()]}<br>${d.getDate()}</span>`}).join('')}<span>🔥</span></div>
-  ${QUESTS.map(q=>`<div class="hg"><button class="hn" data-a="q:${q.id}"><span>${q.ico}</span><span>${q.name}<small>${q.fmt(qv(t,q.id))}</small></span></button>${days.map(k=>{const v=qv(k,q.id),ok=v>=q.goal,cls=ok?'on':v>0?'part':(k<t&&k>=fd)?'miss':'';
+  ${QUESTS.map(q=>`<div class="hg"><button class="hn" data-a="q:${q.id}"><span>${q.ico}</span><span>${q.name}<small>${q.fmt(qv(t,q.id))}</small></span></button>${days.map(k=>{const v=qv(k,q.id),ok=v>=q.goal,cls=ok?'on':v>0?'part':(k<t&&k>=fd&&!isRest(k))?'miss':'';if(isRest(k)&&!ok&&!(v>0)&&k!==t)return `<div class="hc"><span class="rest">휴</span></div>`;
     return `<div class="hc ${k>t?'fut':''}">${k===t?`<button class="cb ${cls}" data-a="hab:${q.id}" aria-label="${q.name} 오늘 체크">${CK_SVG}</button>`:`<span class="cb ${cls}">${CK_SVG}</span>`}</div>`}).join('')}<span class="sk">${streak(k=>qDone(k,q))||''}</span></div>`).join('')}</div>
   ${allDone(t)?'<div class="allc">🏆 오늘 습관 올클리어 · +50 XP</div>':''}`}
 function tagOf(cat){const R=PTAGS.find(x=>x[0]===cat)||PTAGS[3];return `<span class="tag ${tc(R[2])}">${R[1]}</span>`}
@@ -583,9 +641,22 @@ function gallery(){const b=bestJob();
     return `<button class="gc" data-a="road:${r.id}">${cv(r.scene)}<div class="gb"><b>${r.ico} ${r.name}</b><span class="tag ${tc(r.c)}">${I.done?'완주 🎉':'STAGE '+(I.ni+1)+' · '+esc(n.t.replace(/^.*· /,''))}</span><div class="pbar"><span><i style="width:${pc}%;background:${r.c}"></i></span>${pc}%</div></div></button>`}).join('')}
   <button class="gc" data-a="road:job">${cv('stars')}<div class="gb"><b>👑 최종 목표 · 입사</b><span class="tag yellow">${b?esc(jobForm(b)):'회사 고르기'}</span><div class="pbar"><span><i style="width:${b?jobLv(b)/jobSteps(b).length*100:0}%;background:var(--t-yellow)"></i></span>${b?esc(b.name):''}</div></div></button></div>`}
 
+function md(k){const d=pdate(k);return (d.getMonth()+1)+'/'+d.getDate()}
+function todayTL(k){const L=sched(k);if(!L.length)return `<div class="empty">12/29부터 방학 시간표가 시작돼요</div>`;
+  return `<div class="tl">${L.map(([a,b,e,l,c])=>`<div class="tb" data-s="${tmin(a)}" data-e="${tmin(b)}" style="border-left-color:var(--t-${BC[c]})"><span class="tt">${a===b?a:a+' – '+b}</span><span>${e}</span><span>${esc(l)}</span><span class="tag blue nowt">지금</span></div>`).join('')}</div>`}
+function rdLine(){const N=rdNow();if(!N.act)return '🎉 5회독 완료! 이제 실전 모의고사로';
+  const p=N.plan,a=N.act,msg=N.gap>0?`계획보다 ${N.gap}칸 빠름 👍`:N.gap<0?`계획보다 ${-N.gap}칸 밀림 · 오늘 조금 더!`:'계획대로 가는 중 ✓';
+  return `<b>${a.r+1}회독 · ${SUBJ[a.s]}</b> 할 차례 <span class="mute">(계획: ${p.r+1}회독 ${p.s+1}과목 · ~${md(N.P[p.r].seg[p.s].b)}) · ${msg}</span>`}
+function rdBox(){const N=rdNow(),c=[0,1,2,3,4].reduce((x,r)=>x+SUBJ.filter((_,s)=>rk(r,s)).length,0);
+  return `<button class="box gbox" data-a="road:wmh"><b>📖 위험물 5회독</b><div class="xp"><i style="width:${c/15*100}%;background:var(--t-orange)"></i></div><small class="mute">${c}/15 칸 · 시험 3일 전까지 끝내는 계획</small><p>${rdLine()}</p></button>`}
+function volBox(){const h=volH(),left=Math.max(0,VOL_GOAL-h),w=restLeft();
+  return `<button class="box gbox" data-a="vol"><b>🤝 봉사 ${VOL_GOAL}시간</b><div class="xp"><i style="width:${Math.min(100,h/VOL_GOAL*100)}%;background:var(--t-pink)"></i></div><small class="mute">${h}/${VOL_GOAL}시간 · 장소 ${esc((vols()[0]||{}).place||'미정')}</small>
+  <p>${left?`남은 ${left}시간 · 주말 ${w}일 남음 → <b>주말 하루 ${w?Math.ceil(left/w*2)/2:left}시간</b>씩`:'🎉 32시간 다 채웠어요!'}</p></button>`}
 function homeV(){const t=TODAY();
-  return page('room','🏠','대시보드',`${fmtD(t)} · 오늘도 한 칸씩 채워 봐요`,`
+  return page('room','🏠','대시보드',`${fmtD(t)} · ${isRest(t)?'오늘은 쉬는 날, 푹 쉬어요 🌿':'오늘도 한 칸씩 채워 봐요'}`,`
   <div class="cols c21"><div class="callout"><div style="flex:1"><div class="clock"><div class="t" id="ct"></div><div class="d" id="cd"></div></div>${ddBtns()}</div></div>${meBox()}</div>
+  <h2 class="h">🕒 오늘 시간표 <small>${dayKind(t)}</small></h2>${todayTL(t)}
+  <h2 class="h">🎯 방학 목표</h2><div class="cols c2">${rdBox()}${volBox()}</div>
   <div class="narrow"><h2 class="h">⚡ 빠른 실행</h2>${quickList()}</div>
   <h2 class="h">✅ 습관 트래커 <small>올클 연속 ${streak(allDone)}일</small></h2>${habitGrid(weekStart(t))}
   <h2 class="h">📋 할 일</h2>${todoDB()}
@@ -618,11 +689,18 @@ function weekV(){const t=TODAY(),ws=addD(weekStart(t),wkOff*7),days=[...Array(7)
   return page('dusk','🗓️','주간 플래너','요일별 할 일과 집중 시간을 한눈에',`
   <div class="wknav"><button data-a="wk:-1" aria-label="지난주">‹</button><b>${a.getMonth()+1}/${a.getDate()} – ${b.getMonth()+1}/${b.getDate()}</b><button data-a="wk:1" aria-label="다음 주">›</button>${wkOff?'<button data-a="wk:0">이번 주</button>':''}</div>
   <div class="week">${days.map(k=>{const d=pdate(k),its=onDay(k),n=pomoN(k);
-    return `<div class="wd ${k===t?'td':''}"><h4><span>${WD[d.getDay()]}요일</span><em>${d.getMonth()+1}/${d.getDate()}</em></h4>${n?`<div class="pm">🍅 ${n} · ${hrs(n*FOCUS)}</div>`:''}
+    const L=sched(k).filter(x=>x[0]!==x[1]&&x[4]!=='etc'),vh=vols().filter(x=>x.d===k).reduce((a,x)=>a+(+x.h||0),0);
+    return `<div class="wd ${k===t?'td':''} ${isRest(k)?'rest':''}"><h4><span>${WD[d.getDay()]}요일</span><em>${d.getMonth()+1}/${d.getDate()}</em></h4>
+    ${isRest(k)?`<div class="wsc"><span>🌿 쉬는 날</span><span>🤝 봉사 ${vh?vh+'시간 ✓':'가능'}</span></div>`:L.length?`<div class="wsc">${L.map(([a,b,e,l,c])=>`<span style="color:var(--t-${BC[c]})">${a} ${e} ${esc(l.split(' · ')[0])}</span>`).join('')}</div>`:''}${n?`<div class="pm">🍅 ${n} · ${hrs(n*FOCUS)}</div>`:''}
     ${its.map(x=>{const R=PTAGS.find(p=>p[0]===x.cat)||PTAGS[3];return `<button class="wc ${x.done?'ok':''}" style="--c:${R[2]}" data-a="ed:${x.id}"><small>${x.time||'종일'} · ${R[1]}</small><span>${esc(x.t)}</span></button>`}).join('')}
     <button class="add" data-a="wadd:${k}">＋ 추가</button></div>`}).join('')}</div>
   <h2 class="h">✅ 이 주의 습관</h2>${habitGrid(ws)}`)}
 
+function rdTable(){const N=rdNow(),G=goals();
+  return `<h2 class="h" style="margin-top:20px">📖 5회독 플랜 <small>${esc(G.g1.name)} ${G.g1.date.slice(5).replace('-','/')} · 3일 전까지</small></h2><p class="mute" style="font-size:13.5px;margin:0 0 4px">${rdLine()}</p>
+  ${N.P.map(o=>{const dn=rdDone(o.r);return `<div class="rd"><span class="tag ${dn?'green':N.act&&N.act.r===o.r?'orange':'gray'}">${o.r+1}회독${dn?' ✓':''}</span><div><small class="mute">${md(o.a)} – ${md(o.b)} · 공부일 ${o.n}일</small>
+   <div class="rs">${SUBJ.map((sn,s)=>`<button class="${rk(o.r,s)?'on':''} ${N.plan.r===o.r&&N.plan.s===s?'plan':''}" data-a="rd:${o.r}|${s}">${rk(o.r,s)?'✓ ':''}${sn} <em>~${md(o.seg[s].b)}</em></button>`).join('')}</div></div></div>`}).join('')}
+  <h2 class="h">🗺️ 스테이지</h2>`}
 function roadV(){
   const tabs=`<div class="views">${ROADS.map(r=>`<button class="${rtab===r.id?'on':''}" data-a="rtab:${r.id}">${r.ico} ${r.short}</button>`).join('')}<button class="${rtab==='job'?'on':''}" data-a="rtab:job">👑 최종 목표</button></div>`;
   if(rtab==='job'){const G=goals();
@@ -636,6 +714,7 @@ function roadV(){
   const r=ROADS.find(x=>x.id===rtab),I=roadInfo(r),pc=Math.round(I.c/r.nodes.length*100),cur=r.nodes[Math.min(I.ni,r.nodes.length-1)];
   return page(r.scene,r.ico,r.name,r.sub,`${tabs}
   <div class="callout" style="margin:14px 0"><span class="ce">🎯</span><div style="flex:1"><b>${I.done?'완주! 🎉':'지금 STAGE '+(I.ni+1)+' · '+esc(cur.t)}</b><div class="xp"><i style="width:${pc}%;background:${r.c}"></i></div><small class="mute">${I.c}/${r.nodes.length} 스테이지 클리어 · ${pc}%</small></div></div>
+  ${r.id==='wmh'?rdTable():''}
   <div class="tr hd" style="grid-template-columns:40px 1fr auto"><span>#</span><span>스테이지</span><span>상태</span></div>
   ${r.nodes.map((n,i)=>{const p=I.ps[i],now=i===I.ni,st=p.clr?'clr':now?'now':i>I.ni?'lock':'';
     return `<button class="stg ${st} ${n.boss?'boss':''}" style="--c:${r.c}" data-a="node:${r.id}|${i}"><span class="no">${p.clr?'✓':n.boss||i+1}</span><span><b>${esc(n.t)}</b><span class="mpr"><i style="width:${p.p*100}%"></i></span></span>
@@ -682,6 +761,7 @@ function tick(){
   const ct=document.getElementById('ct');if(ct)ct.innerHTML=`${hms}<small>${pad(n.getSeconds())}</small>`;
   const cd=document.getElementById('cd');if(cd)cd.textContent=`${n.getMonth()+1}월 ${n.getDate()}일 ${WD[n.getDay()]}요일`;
   const cl=document.getElementById('cl');if(cl)cl.textContent=hms+':'+pad(n.getSeconds());
+  const nm=n.getHours()*60+n.getMinutes();document.querySelectorAll('.tb').forEach(b=>{const s=+b.dataset.s,e=+b.dataset.e;b.classList.toggle('now',nm>=s&&nm<Math.max(e,s+1));b.classList.toggle('past',nm>=Math.max(e,s+1))});
   const c2=document.getElementById('ct2');if(c2)c2.textContent=hms;
   if(P.run&&pLeft()<=0){pomoFinish(Date.now()-P.end>60000);if(view==='focus'&&!layer.innerHTML)render()}
   const s=pLeft(),tot=P.mode==='focus'?FOCUS:BREAK;
@@ -704,7 +784,7 @@ function questSheet(id){const q=QUESTS.find(x=>x.id===id),v=qv(TODAY(),id);let c
   const total=[...new Set(Object.keys(S.q).concat(Object.keys(S.pomo)))].filter(k=>qDone(k,q)).length;
   if(id==='water')ctl=`<div class="cups">${[...Array(8)].map((_,i)=>`<button class="cup ${v>=(i+1)*250?'on':''}" data-a="water:${(i+1)*250}">${v>=(i+1)*250?'💧':'·'}</button>`).join('')}</div><p class="mute" style="font-size:13px;text-align:center;margin:0">한 컵 = 250ml</p>`;
   if(id==='run')ctl=`<div class="btns" style="justify-content:center"><button class="btn" data-a="qd:run|-1">−1km</button><button class="btn" data-a="qd:run|1">+1km</button><button class="btn pri" data-a="qset:run|5">5km 완료</button></div>`;
-  if(id==='opic')ctl=`<div class="btns" style="justify-content:center"><button class="btn" data-a="qd:opic|-10">−10분</button><button class="btn" data-a="qd:opic|10">+10분</button><button class="btn" data-a="qd:opic|30">+30분</button><button class="btn pri" data-a="pgo:opic">🍅 오픽 집중</button></div><p class="mute" style="font-size:13px;text-align:center">오픽으로 뽀모도로 1개 = 50분 자동 기록</p>`;
+  if(id==='opic')ctl=`<div class="btns" style="justify-content:center">${isAca(TODAY())?'<button class="btn pri" data-a="qd:opic|90">🏫 학원 다녀옴 +90분</button>':''}<button class="btn" data-a="qd:opic|-10">−10분</button><button class="btn" data-a="qd:opic|10">+10분</button><button class="btn" data-a="qd:opic|30">+30분</button><button class="btn pri" data-a="pgo:opic">🍅 오픽 집중</button></div><p class="mute" style="font-size:13px;text-align:center">오픽으로 뽀모도로 1개 = 50분 자동 기록</p>`;
   if(id==='wmh')ctl=`<div class="btns" style="justify-content:center"><button class="btn pri" data-a="pgo:wmh">🍅 위험물 집중 시작</button><button class="btn" data-a="qd:wmh|1">+1 (따로 공부함)</button></div><p class="mute" style="font-size:13px;text-align:center">집중 탭에서 🔥 위험물로 50분 채우면 자동으로 올라가요</p>`;
   sheet(`<h3>${q.ico} ${q.name}</h3><p>🔥 연속 ${streak(k=>qDone(k,q))}일 · 총 ${total}일 달성 · +30 XP</p><div class="big">${q.fmt(v)}</div>${ctl}<div class="btns"><button class="btn" style="flex:1" data-close="1">닫기</button></div>`)}
 function nodeSheet(rid,i){const r=ROADS.find(x=>x.id===rid),n=r.nodes[i],p=nodeProg(n);
@@ -730,6 +810,13 @@ function daySheet(k){const its=onDay(k),q=QUESTS.filter(x=>qDone(k,x)).length;
   ${its.length?its.map(x=>todoRow(x)).join(''):'<div class="empty">할 일이 없어요</div>'}
   <label>이 날 할 일 추가</label><div class="add"><input id="dt" placeholder="할 일" autocomplete="off"><button data-a="dadd:${k}">＋</button></div>
   <div class="btns"><button class="btn" style="flex:1" data-close="1">닫기</button></div>`)}
+function volSheet(){const L=vols();
+  sheet(`<h3>🤝 봉사 기록</h3><p>방학 동안 주말에 ${VOL_GOAL}시간 채우기 · 1시간 +10 XP · 지금 ${volH()}시간</p>
+  <div class="two"><div><label>날짜</label><input id="vd" type="date" value="${TODAY()}"></div><div><label>시간</label><input id="vh" type="number" min="0.5" step="0.5" inputmode="decimal" placeholder="예) 4"></div></div>
+  <label>장소</label><input id="vp" placeholder="아직 미정이면 비워 두세요" value="${esc((L[0]||{}).place||'')}" autocomplete="off">
+  <div class="btns"><button class="btn pri" data-a="vadd">기록</button><button class="btn" data-close="1">닫기</button></div>
+  <label>마감 (방학 끝나는 날)</label><div class="add"><input id="ve" type="date" value="${volEnd()}"><button data-a="vend" aria-label="저장">✓</button></div>
+  ${L.length?`<label>기록</label>${L.map(x=>`<div class="row"><span>${md(x.d)} · ${esc(x.place||'장소 미정')}</span><span style="display:flex;gap:8px;align-items:center"><b style="color:var(--ink)">${x.h}시간</b><button class="btnx" data-a="vdel:${x.id}">삭제</button></span></div>`).join('')}`:''}`)}
 function goalSheet(id){const g=goals()[id];sheet(`<h3>${id==='g1'?'1차 목표':'최종 목표'}</h3><label>이름</label><input id="gn" value="${esc(g.name)}"><label>날짜</label><input id="gd" type="date" value="${g.date}"><div class="btns"><button class="btn pri" data-a="gsave:${id}">저장</button><button class="btn" data-close="1">취소</button></div>`)}
 
 /* =================== 동작 =================== */
@@ -804,6 +891,14 @@ document.addEventListener('click',e=>{
     if(v==='wmh'){const base=cur-pomoT(TODAY(),'wmh');if(!setQ('wmh',cur>=q.goal?0:base+(q.goal-cur)))render();break}
     if(!setQ(v,cur>=q.goal?0:q.goal))render();break}
   case 'tv':tv=v;render();break;
+  case 'rd':{const [r,s]=v.split('|').map(Number),was=rdDone(r);S.road['rd|'+r+'|'+s]={v:!rk(r,s),u:Date.now()};save();render();
+    if(!was&&rdDone(r))fx('📖',(r+1)+'회독 완료!',r===4?'5회독 끝! 이제 실전 모의고사 가즈아 · +100 XP':'+100 XP · 다음 회독은 더 빨라져요');break}
+  case 'vol':volSheet();break;
+  case 'vadd':{const d=document.getElementById('vd').value||TODAY(),hh=parseFloat(document.getElementById('vh').value);if(!(hh>0))return toast('몇 시간 했는지 적어 주세요');
+    const id=uid(),was=volH();S.vol[id]={id,d,h:hh,place:document.getElementById('vp').value.trim(),u:Date.now()};save();render();
+    if(was<VOL_GOAL&&volH()>=VOL_GOAL)fx('🤝','봉사 32시간 달성!','방학 목표 하나 끝 🎉');else{volSheet();toast('+'+hh+'시간 기록했어요')}break}
+  case 'vdel':S.vol[v]=Object.assign({},S.vol[v],{del:true,u:Date.now()});save();render();volSheet();break;
+  case 'vend':{const d=document.getElementById('ve').value;if(!d)return;S.goals.vol={date:d,u:Date.now()};save();render();volSheet();toast('마감을 바꿨어요');break}
   case 'wk':wkOff=v==='0'?0:wkOff+(+v);render();break;
   case 'wadd':newTodoSheet(v);setTimeout(()=>{const n=document.getElementById('nt');n&&n.focus()},50);break;
   case 'newtodo':newTodoSheet(TODAY());setTimeout(()=>{const n=document.getElementById('nt');n&&n.focus()},50);break;
@@ -833,7 +928,7 @@ function rpc(fn,body,keepalive){
 function merge(a,b){
   if(!b)return a;if(!a)return b;
   const n=Object.assign({},b,a);
-  ['items','memo','q','pomo','goals','road','att','jobs','dd','evoT','evoBr'].forEach(f=>{const A=a[f]||{},B=b[f]||{},o=Object.assign({},A);for(const k in B)if(!o[k]||(B[k].u||0)>(o[k].u||0))o[k]=B[k];n[f]=o});
+  ['items','memo','q','pomo','goals','road','att','jobs','vol','dd','evoT','evoBr'].forEach(f=>{const A=a[f]||{},B=b[f]||{},o=Object.assign({},A);for(const k in B)if(!o[k]||(B[k].u||0)>(o[k].u||0))o[k]=B[k];n[f]=o});
   n.ts=Math.max(a.ts||0,b.ts||0);n.theme=a.theme;
   return n;
 }
