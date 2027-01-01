@@ -157,6 +157,8 @@ nav.tab button svg{width:26px;height:26px}nav.tab button.on{color:var(--blue);fo
 .mks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.mks div{background:var(--bg3);border-radius:12px;padding:10px;text-align:center}.mks span{display:block;font-size:13px;color:var(--mute)}.mks b{font-size:19px;font-weight:800}
 .mkh{margin-top:10px;display:grid;gap:4px}.mkh div{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:6px}.mkh div span:nth-child(2){flex:1;text-align:right}.mkh b{font-size:14px;white-space:nowrap}
 .mkd{display:block;margin-top:8px;color:var(--mute);font-size:12px}
+@media(min-width:760px){.sbar .ib.bd{display:none}}
+.bdbar .bdn{color:var(--mute);font-size:13px;margin-right:6px}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:120px;margin-top:8px}
 .week div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:13px;color:var(--mute)}
 .week i{width:70%;background:var(--blue);border-radius:6px 6px 2px 2px;min-height:3px;margin:4px 0}
@@ -569,14 +571,14 @@ function recV(){
   {const hs=[];for(let k=6;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);hs.push([['일','월','화','수','목','금','토'][d.getDay()],(S.tsec||{})[dkey(d)]||0])}const mh=Math.max(1800,...hs.map(x=>x[1]));
   h+=`<h3>최근 7일 공부 시간</h3><div class="card"><div class="week">${hs.map(([l,v])=>`<div><span>${v?hrs(v):0}</span><i style="height:${v/mh*80}%"></i>${l}</div>`).join('')}</div></div>`}
   h+=`<h3>과목별 정답률</h3><div class="card">`+SUBJ.map((n,k)=>{const d=Object.keys(S.ans).filter(i=>Q[i]&&Q[i].s===k),ok=d.filter(i=>S.ans[i].ok).length,r=d.length?Math.round(ok/d.length*100):0;return `<div class="srow" style="margin-top:${k?12:0}px"><span>${n}</span><div class="bar2"><i class="${r<40&&d.length?'low':''}" style="width:${r}%"></i></div><em>${r}%</em></div>`}).join('')+'</div>';
-  h+=`<h3>기기 동기화</h3>${SYNC.card()}<h3>기록 백업</h3><div class="bkrow"><button class="bko" data-a="bk">기록 내보내기</button><button class="bko" data-a="rs">기록 불러오기</button></div><p class="bkn">풀이 기록은 이 브라우저에만 저장돼요. 기록이 사라지면 내보낸 코드로 되살리세요.</p><p class="bkn" style="margin-top:4px">앱 버전: 모의고사 v1 (12/28)</p><h3>제출 기록</h3>`;
+  h+=`<h3>기기 동기화</h3>${SYNC.card()}<h3>기록 백업</h3><div class="bkrow"><button class="bko" data-a="bk">기록 내보내기</button><button class="bko" data-a="rs">기록 불러오기</button></div><p class="bkn">풀이 기록은 이 브라우저에만 저장돼요. 기록이 사라지면 내보낸 코드로 되살리세요.</p><p class="bkn" style="margin-top:4px">앱 버전: 판서장 고정 v1 (1/2)</p><h3>제출 기록</h3>`;
   if(!S.hist.length)return h+`<div class="card empty"><b>제출 기록이 없어요</b><span>시험모드·실전모드로 풀고 풀이종료를 누르면 점수가 남아요.</span></div>`;
   return h+'<div class="list">'+S.hist.slice().reverse().slice(0,60).map(x=>`<div class="li"><div class="t"><span>${x.date} · ${x.mode}</span><span>${fmt(x.time)}</span></div><div class="q" style="display:flex;justify-content:space-between;gap:10px"><b>${esc(x.title)}</b><span style="font-weight:800;color:${x.pass?'var(--ok)':'var(--bad)'}">${x.score}점</span></div><div style="color:var(--mute);font-size:14px">${x.sub.map((s,k)=>SUBJ[k].slice(0,4)+' '+s).join(' · ')}</div></div>`).join('')+'</div>';
 }
 /* ---------- sessions ---------- */
 function inProg(key){return (S.sess&&S.sess.key===key&&S.sess.mode!=='v')||Object.values(S.saved||{}).some(s=>s.key===key)}
 function stash(){const s=S.sess;if(s&&s.sk&&s.mode!=='v'){S.saved=S.saved||{};S.saved[s.sk]=s}S.sess=null}
-function clearInk(mode,ids){ids.forEach(id=>{const k=ikeyM(mode,id);[k,'B|'+k].forEach(x=>{if(INK.has(x))INK.save(x,[])})})}
+function clearInk(mode,ids){const ks=[];ids.forEach(id=>{const k=ikeyM(mode,id);[k,'B|'+k].forEach(x=>{if(INK.has(x)){INK.save(x,[]);ks.push(x)}})});if(ks.length)BOARD.del(ks)}
 function start(title,ids,mode,opt={}){
   if(!ids.length)return toast('풀 문제가 없어요');
   const sk=opt.key?mode+'|'+opt.key:null;
@@ -607,7 +609,7 @@ function renderSolve(){
   const answered=prac&&p!==undefined||rev;
   const sh=s.show[q.id]||{};
   const showA=answered||sh.a,showE=sh.e!==undefined?!!sh.e:answered;curShowE=showE;
-  const bd=BOARD.open;
+  const bd=BOARD.open&&!BOARD.native;
   const tries=(s.tries&&s.tries[q.id])||[],last=tries.length?tries[tries.length-1]:p;
   let opts=q.o.map((o,k)=>{let c='';
     if(prac){if(answered||showA){if(k===q.a)c='ok';else if(tries.includes(k))c='no'}}

@@ -222,6 +222,7 @@ window.INK={
   get on(){return st.on},
   has(qid){try{return !!JSON.parse(localStorage.getItem(K('inked'))||'{}')[qid]}catch(e){return false}},
   redraw(){if(st.qid)rebuild()},
+  mark(k,has){markInked(k,!!has)},
   getTs(k){return tsMap()[k]||0},
   setTs,
   all(){flush();return idbAll()},

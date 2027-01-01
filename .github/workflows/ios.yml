@@ -1,0 +1,44 @@
+# 정유사패스 iPad 앱(.ipa) 만들기 — 깃허브의 맥에서 빌드해서 Releases 에 올림
+# 서명 안 된 ipa 라서 Sideloadly / AltStore 가 주인님 애플 ID 로 서명해서 설치함
+name: iOS app
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: XcodeGen 설치
+        run: brew install xcodegen
+      - name: 프로젝트 만들기
+        working-directory: ios
+        run: xcodegen generate
+      - name: 빌드 (서명 없이)
+        working-directory: ios
+        run: |
+          xcodebuild -project JungyuPass.xcodeproj -target JungyuPass -configuration Release \
+            -sdk iphoneos SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: ipa 만들기
+        working-directory: ios
+        run: |
+          mkdir -p Payload
+          cp -R build/Release-iphoneos/JungyuPass.app Payload/
+          zip -qry JungyuPass.ipa Payload
+          ls -la JungyuPass.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JungyuPass-ipa
+          path: ios/JungyuPass.ipa
+      - name: Releases 에 올리기
+        working-directory: ios
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-latest -y --cleanup-tag || true
+          gh release create ios-latest JungyuPass.ipa --title "정유사패스 iPad 앱 (최신)" \
+            --notes "Sideloadly 또는 AltStore 로 설치하세요. 빌드: ${GITHUB_SHA::7}" --latest=false

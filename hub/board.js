@@ -15,6 +15,9 @@ erase:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="
 undo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
 hand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1V4a1.5 1.5 0 0 1 3 0v7m0-1V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6.5 7-3 0-4.5-1.5-6-4L3 13.5a1.5 1.5 0 0 1 2.3-1.8L8 14"/></svg>'};
 
+/* 아이패드 앱(정유사패스 iOS) 안에서는 판서장을 애플 PencilKit 이 그림 */
+const NATIVE=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.board);
+const post=m=>{try{window.webkit.messageHandlers.board.postMessage(m)}catch(e){}};
 /* ---------- DOM ---------- */
 const pane=document.createElement('aside');pane.className='board';pane.setAttribute('data-noink','');
 pane.innerHTML='<div class="bdbar"></div><div class="bdcv"><canvas></canvas></div>';
@@ -27,6 +30,7 @@ let W=0,H=0,DPR=1;
 const st={key:null,strokes:[],undo:[],cur:null,pid:null,erasing:false,erased:false,loading:0};
 
 function size(){
+  if(NATIVE){if(st.key&&isOpen())post(Object.assign({t:'rect'},rectOf()));return}
   const r=wrapEl.getBoundingClientRect();
   DPR=Math.min(2,window.devicePixelRatio||1);W=Math.max(1,r.width);H=Math.max(1,r.height);
   for(const c of [cv,base]){c.width=Math.round(W*DPR);c.height=Math.round(H*DPR)}
@@ -131,16 +135,25 @@ pane.addEventListener('dblclick',e=>e.preventDefault());
 function commit(){if(st.key&&window.INK)INK.save(st.key,st.strokes)}
 
 /* ---------- 도구 막대 ---------- */
+const wide=()=>innerWidth>=760;
+function rectOf(){const r=wrapEl.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height}}
 function bar(){
+  if(NATIVE){barEl.innerHTML=`<b>판서장</b><span class="sp"></span><small class="bdn">펜·색·지우개는 애플 펜 팔레트</small><button class="${pref.finger?'on':''}" data-bd-a="finger" aria-label="손가락으로 쓰기">${SV.hand}</button><button class="txt" data-bd-a="clear">전체 지움</button>${wide()?'':'<button class="txt" data-bd-a="close">닫기</button>'}`;return}
   const T=(k,l)=>`<button class="${pref.tool===k?'on':''}" data-bd-tool="${k}" aria-label="${l}">${SV[k]}</button>`;
   const C=k=>`<button class="dot ${pref.tool==='pen'&&pref.color===k?'on':''}" data-bd-color="${k}" aria-label="색"><i style="background:${colorOf(k)}"></i></button>`;
   barEl.innerHTML=`<b>판서장</b><span class="sp"></span>`+C('ink')+C('red')+C('blue')+T('hl','형광펜')+T('erase','지우개')+
     `<button data-bd-a="undo" ${st.undo.length?'':'disabled'} aria-label="되돌리기">${SV.undo}</button>`+
     `<button class="${pref.finger?'on':''}" data-bd-a="finger" aria-label="손가락으로 쓰기">${SV.hand}</button>`+
-    `<button class="txt" data-bd-a="clear" ${st.strokes.length?'':'disabled'}>전체 지움</button><button class="txt" data-bd-a="close">닫기</button>`;
+    `<button class="txt" data-bd-a="clear" ${st.strokes.length?'':'disabled'}>전체 지움</button>${wide()?'':'<button class="txt" data-bd-a="close">닫기</button>'}`;
 }
 barEl.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(NATIVE){
+    if(d.bdA==='clear'){post({t:'clear'});toast('지웠어요 · 팔레트의 되돌리기로 살릴 수 있어요')}
+    if(d.bdA==='finger'){pref.finger=!pref.finger;post({t:'finger',on:pref.finger});toast(pref.finger?'손가락으로도 써져요':'펜슬로만 써져요')}
+    if(d.bdA==='close'){savePref();return window.BOARD.toggle(false)}
+    savePref();return bar();
+  }
   if(d.bdTool)pref.tool=d.bdTool;
   if(d.bdColor){pref.color=d.bdColor;pref.tool='pen'}
   if(d.bdA==='undo'&&st.undo.length){st.strokes=st.undo.pop();rebuild();commit()}
@@ -152,18 +165,23 @@ barEl.addEventListener('click',e=>{
 function toast(m){document.querySelectorAll('.inktoast').forEach(x=>x.remove());const t=document.createElement('div');t.className='inktoast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2000)}
 
 /* ---------- public ---------- */
-const isOpen=()=>pref.open===null?innerWidth>=760:!!pref.open;
+/* 넓은 화면(아이패드)은 판서장이 항상 열려 있음 */
+const isOpen=()=>wide()||!!pref.open;
 function show(){
   const on=!!st.key&&isOpen();
   document.body.classList.toggle('boarded',on);
-  if(on){if(!pane.isConnected)document.body.appendChild(pane);size();bar()}
-  else if(pane.isConnected)pane.remove();
+  if(on){if(!pane.isConnected)document.body.appendChild(pane);bar();
+    if(NATIVE)post(Object.assign({t:'show',key:st.key,finger:!!pref.finger},rectOf()));else size()}
+  else{if(pane.isConnected)pane.remove();if(NATIVE)post({t:'hide'})}
 }
 window.BOARD={
   get open(){return isOpen()},
+  get native(){return NATIVE},
+  del(keys){if(NATIVE)post({t:'del',keys})},
   attach(key){
     if(key!==st.key){
       st.key=key;st.undo=[];st.cur=null;st.strokes=[];
+      if(NATIVE)return show();
       const my=++st.loading;
       if(window.INK)INK.load(key).then(v=>{if(my!==st.loading||st.key!==key)return;st.strokes=v||[];rebuild();bar()});
     }
@@ -173,4 +191,12 @@ window.BOARD={
   toggle(v){pref.open=v===undefined?!isOpen():!!v;savePref();show();window.onBoardToggle&&window.onBoardToggle(isOpen());return isOpen()},
   remote(k,strokes){if(k!==st.key||st.pid!==null)return;st.strokes=strokes;st.undo=[];rebuild();bar()}
 };
+/* 모달·문제목록 시트가 떠 있으면 앱의 필기 캔버스를 잠깐 숨김 (시트가 가려지지 않게) */
+if(NATIVE){
+  const hook=()=>{const lay=document.getElementById('layer');if(!lay)return;
+    let was=false;new MutationObserver(()=>{const on=lay.children.length>0;if(on!==was){was=on;post({t:'cover',on})}}).observe(lay,{childList:true})};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
+  addEventListener('resize',()=>{if(st.key&&isOpen()){bar();post(Object.assign({t:'rect'},rectOf()))}});
+  window.BOARD_NATIVE_MARK=(k,has)=>{window.INK&&INK.mark&&INK.mark(k,has)};
+}
 })();
